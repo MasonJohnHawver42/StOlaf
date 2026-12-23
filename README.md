@@ -4,9 +4,11 @@
 
 Fedora desktop distributed as a [bootc](https://bootc-dev.github.io/bootc/) container image. Base: [Fedora Atomic](https://fedoraproject.org/atomic-desktops/). Window manager: [Sway](https://swaywm.org). Compositor: [SwayFX](https://github.com/WillPower3309/swayfx). Desktop UI: Rust, [iced](https://iced.rs). x86_64 only.
 
-<p align="center"><img src="site/docs/readme/throne.gif" width="480" alt="St. Olaf steps off the altar frontal and splits the desktop into a Fibonacci layout"></p>
+Website: [masonhawver.com/stolaf](https://masonhawver.com/stolaf)
 
 ![Nidaros theme: fastfetch, vim and htop](site/docs/readme/nidaros-rice.jpg)
+
+<p align="center"><img src="site/docs/readme/throne.gif" width="480" alt="St. Olaf steps off the altar frontal and splits the desktop into a Fibonacci layout"></p>
 
 | | |
 |---|---|
