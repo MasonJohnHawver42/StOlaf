@@ -1,0 +1,17 @@
+[package]
+name = "olafsettings"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "olafsettings"
+path = "src/main.rs"
+
+[dependencies]
+iced.workspace = true
+tokio.workspace = true
+futures.workspace = true
+ui.workspace = true
+sys.workspace = true
+# parked with the appearance editor (file choosers); uncomment with it
+# rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "tokio"] }

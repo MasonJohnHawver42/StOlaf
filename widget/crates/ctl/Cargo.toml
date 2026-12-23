@@ -1,0 +1,13 @@
+[package]
+name = "olafctl"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "olafctl"
+path = "src/main.rs"
+
+[dependencies]
+tokio.workspace = true
+ui.workspace = true
+sys.workspace = true

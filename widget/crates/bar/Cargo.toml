@@ -1,0 +1,17 @@
+[package]
+name = "olafbar"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "olafbar"
+path = "src/main.rs"
+
+[dependencies]
+iced.workspace = true
+iced_layershell.workspace = true
+tokio.workspace = true
+futures.workspace = true
+chrono.workspace = true
+ui.workspace = true
+sys.workspace = true

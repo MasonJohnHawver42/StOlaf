@@ -1,0 +1,88 @@
+.TH OLAFCTL 1 "December 2026" "olaf" "User Commands"
+.SH NAME
+olafctl \- control the olaf desktop from a terminal or a script
+.SH SYNOPSIS
+.B olafctl
+.I command
+.RI [ arguments ]
+.SH DESCRIPTION
+.B olafctl
+does what the desktop's buttons do. Panels open in
+.BR olafbar (1),
+themes go through
+.BR olafsettings (1)
+so sway's colours follow, and session actions ask on the power card first.
+.SH COMMANDS
+.SS Themes
+.TP
+.B theme list
+Every theme, built in and your own; \fB*\fR marks the one in use.
+.TP
+.B theme get
+The name of the theme in use.
+.TP
+.BI "theme set " name | file
+Use a theme by name, or a \fI.toml\fR file (copied into your themes folder).
+.TP
+.BR "theme path " [ \fIname\fR ]
+The file a theme is read from.
+.TP
+.B theme reload
+Restyle the bar and sway from the theme file again.
+.SS Clipboard history
+.TP
+.B clipboard list
+Entries, newest first; pinned entries on top.
+.TP
+.B clipboard clear
+Forget every entry.
+.SS Panels
+.TP
+.BI "open " panel
+Open a bar panel: launcher, keys, clipboard, layout, workspaces, overview,
+themes, shot, control, wifi, bluetooth, sound or battery.
+.TP
+.BR settings " [" \fIpage\fR ]
+Open Settings: layouts, wifi, bluetooth, sound, power, display, appearance or guide.
+.SS Layouts
+.TP
+.B layout get
+The focused workspace's layout.
+.TP
+.BI "layout set " id
+tile, bstack, dwindle, centered, middle, grid, columns, rows, monocle,
+stacked, float or manual.
+.SS Session
+.TP
+.BR logout " | " reboot " | " poweroff
+Open the power card for that action. It lists unsaved work and asks first;
+nothing happens at once.
+.SS Other
+.TP
+.B version
+Versions of olafctl and of the running image.
+.TP
+.BR \-h ", " \-\-help
+Show the command list.
+.TP
+.BR \-V ", " \-\-version
+Show olafctl's version.
+.SH FILES
+.TP
+.I /usr/share/olaf/assets/themes/
+Built-in themes, one folder per theme.
+.TP
+.I ~/.config/olaf/themes/
+Your own themes; one with a built-in theme's name wins over it.
+.TP
+.I ~/.config/olaf/theme
+The name of the theme in use.
+.TP
+.I $XDG_RUNTIME_DIR/olaf/clipboard/
+Clipboard history (memory only: cleared at reboot).
+.SH EXIT STATUS
+0 on success, 1 when the action failed, 2 for a usage error.
+.SH SEE ALSO
+.BR olafbar (1),
+.BR olafsettings (1),
+.BR sway (1)

@@ -1,0 +1,34 @@
+# bootc-image-builder config for the USB installer (anaconda-iso).
+# No users or disk layout here on purpose: Anaconda asks interactively, so you can pick
+# "free space next to Windows" on each machine and create your user there.
+#
+# WARNING: without a [customizations.installer.kickstart] section, bootc-image-builder
+# writes its own fully unattended kickstart: `clearpart --all` + `autopart` (ERASES THE
+# WHOLE DISK, Windows included), `rootpw --lock` and no user, and starts installing
+# without asking. Giving our own kickstart replaces all of that: bib then only adds the
+# `ostreecontainer` payload line, and Anaconda asks for the disk and the user itself.
+# `make iso` refuses to finish if the built ISO still has clearpart/autopart/rootpw --lock.
+
+[customizations.installer.kickstart]
+contents = '''
+# interactive install: Anaconda asks for disk (Installation Destination) and user
+graphical
+
+# The installer starts in basic graphics mode (nomodeset) by default, and Anaconda copies
+# its boot options into the installed system, where nomodeset would turn off the GPU
+# driver. Remove it from the installed boot entries.
+%post --nochroot
+for f in /mnt/sysroot/boot/loader/entries/*.conf /mnt/sysimage/boot/loader/entries/*.conf; do
+  [ -f "$f" ] && sed -i -E 's/(^options.*) nomodeset/\1/; s/(^options.*) nomodeset/\1/' "$f"
+done
+true
+%end
+'''
+
+[customizations.installer.modules]
+enable = [
+  "org.fedoraproject.Anaconda.Modules.Localization",
+  "org.fedoraproject.Anaconda.Modules.Timezone",
+  "org.fedoraproject.Anaconda.Modules.Users",
+  "org.fedoraproject.Anaconda.Modules.Storage",
+]

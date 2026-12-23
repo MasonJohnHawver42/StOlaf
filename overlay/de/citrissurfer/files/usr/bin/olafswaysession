@@ -1,0 +1,28 @@
+#!/bin/sh
+# Session launcher used by greetd/tuigreet.
+# Machine-specific KEY=VALUE files can go in /etc/olaf/session.d/*.env
+export XDG_CURRENT_DESKTOP=sway
+export XDG_SESSION_DESKTOP=sway
+export XDG_SESSION_TYPE=wayland
+export MOZ_ENABLE_WAYLAND=1
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
+export QT_QPA_PLATFORM="wayland;xcb"
+# Electron apps (VS Code) run natively on Wayland: sharp text at any scale
+export ELECTRON_OZONE_PLATFORM_HINT=auto
+# terminal tools (git commit, sudoedit, crontab -e) edit in VS Code when it is installed
+if command -v code >/dev/null; then export EDITOR="code --wait" VISUAL="code --wait"; fi
+# No GPU render node (e.g. booted with nomodeset, or a VM without 3D): wlroots refuses
+# the software renderer unless told. Allow it, but say so in the journal.
+if ! ls /dev/dri/renderD* >/dev/null 2>&1; then
+  export WLR_RENDERER_ALLOW_SOFTWARE=1
+  echo "olafswaysession: no GPU render node (/dev/dri/renderD*), using software rendering" >&2
+fi
+# virtual GPUs draw the cursor badly as a hardware plane
+case "$(systemd-detect-virt 2>/dev/null)" in none|"") ;; *) export WLR_NO_HARDWARE_CURSORS=1 ;; esac
+for f in /etc/olaf/session.d/*.env; do
+  [ -r "$f" ] || continue
+  set -a; . "$f"; set +a
+done
+# the chosen theme -> ~/.config/sway/config.d/50olaftheme.conf (SwayFX effects only on SwayFX)
+command -v olafsettings >/dev/null && olafsettings --apply-theme 2>/dev/null
+exec systemd-cat --identifier=sway sway "$@"

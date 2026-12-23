@@ -1,0 +1,11 @@
+# SwayFX: sway + blur, shadows, rounded corners (drop-in, same config)
+# https://copr.fedorainfracloud.org/coprs/swayfx/swayfx/
+[copr:copr.fedorainfracloud.org:swayfx:swayfx]
+name=Copr repo for swayfx owned by swayfx
+baseurl=https://download.copr.fedorainfracloud.org/results/swayfx/swayfx/fedora-$releasever-$basearch/
+type=rpm-md
+gpgcheck=1
+gpgkey=https://download.copr.fedorainfracloud.org/results/swayfx/swayfx/pubkey.gpg
+repo_gpgcheck=0
+enabled=1
+enabled_metadata=1

@@ -1,0 +1,21 @@
+#!/bin/sh
+# olafpoke <launcher|keys|clipboard|layout|workspaces|overview|themes|shot|control|wifi|bluetooth|battery|sound|osd-volume|osd-brightness|poweroff|reboot|logout>
+# Ask olafbar to open a panel / flash the OSD. Falls back to the classic tools
+# when the bar isn't running.
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) PATH="$HOME/.local/bin:$PATH" ;; esac
+cmd=$1
+case $cmd in
+  ''|-h|--help) sed -n '2,4s/^# \{0,1\}//p' "$0"; exit 0 ;;
+esac
+if pgrep -x olafbar >/dev/null 2>&1; then
+  exec swaymsg -q -t send_tick "olafbar:$cmd"
+fi
+case $cmd in
+  launcher) exec fuzzel ;;
+  keys) exec olafswayguide ;;
+  clipboard) exit 0 ;;   # the history lives in olafbar
+  layout) exec olaflayout menu ;;
+  control|wifi|bluetooth|battery|sound|themes) exec olafsettings ;;
+  shot) exec sh -c 'grim -g "$(slurp)" - | wl-copy' ;;
+  poweroff|reboot|logout) exec swaynag -t warning -m 'End the session?' -B 'Log out' 'swaymsg exit' -B 'Restart' 'systemctl reboot' -B 'Shut down' 'systemctl poweroff' ;;
+esac

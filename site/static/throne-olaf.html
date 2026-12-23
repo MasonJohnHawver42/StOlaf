@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>olaf · St. Olaf leaves his throne</title>
+<style>
+:root{--ink:#14110c;--gold:#c9a24a;--gold2:#e7cf8a;--text:#ece4d0;--dim:#a89c82}
+*{box-sizing:border-box;margin:0}
+body{background:var(--ink);color:var(--text);font:17px/1.55 Georgia,serif}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 20px 40px}
+h1{font-weight:normal;color:var(--gold2);font-size:34px;margin-bottom:14px}
+.cap{margin-top:16px;font-size:14px;font-style:italic;color:var(--dim)}
+button{font:inherit;font-size:15px;margin-top:14px;background:none;border:1px solid var(--gold);color:var(--gold2);padding:6px 16px;cursor:pointer}
+/* the stage shows the whole 962x838 painting; #frame is in painting pixels and scaled to fit */
+.stage{position:relative;width:min(100%,962px);aspect-ratio:962/838;overflow:hidden;background:#6b5a45}
+#frame{position:absolute;left:0;top:0;width:962px;height:838px;transform-origin:0 0}
+.base,.pc img{position:absolute;left:0;top:0;width:962px;height:838px;display:block}
+.pc,.patch{position:absolute;left:0;top:0;width:962px;height:838px}
+.patch i{position:absolute;background:url(art/saint-olaf.jpg) no-repeat}
+#olaf{position:absolute;inset:0;transform-origin:510px 792px;will-change:transform,filter}
+#axe{transform-origin:425px 465px;will-change:transform}
+#haft{transform-origin:421px 470px}
+/* the screenshot: a 1440x900 desktop shown 600x375 */
+#win{position:absolute;left:330px;top:228px;width:600px;height:375px;will-change:transform;
+  box-shadow:0 0 0 2px #2a2014,0 0 0 4px var(--gold),0 18px 40px rgba(0,0,0,.6);background:#000}
+#win img,#win .tile{position:absolute;left:0;top:0;width:600px;height:375px;display:block}
+#win .tile{background:url(shots/nidaros/layout-dwindle.jpg) no-repeat;background-size:600px 375px;opacity:0}
+#win .line{position:absolute;background:#fff6d8;box-shadow:0 0 6px 2px rgba(255,236,170,.9);opacity:0}
+#slash{position:absolute;left:0;top:-3px;width:520px;height:7px;border-radius:50%;
+  background:linear-gradient(90deg,transparent,#fff 18%,#fffbe8 82%,transparent);box-shadow:0 0 18px 6px rgba(255,240,190,.85);
+  transform-origin:0 50%;opacity:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+body.bare{background:transparent;overflow:hidden}
+body.bare .wrap{padding:0;max-width:none}
+body.bare h1,body.bare .cap,body.bare button{display:none}
+body.bare .stage{position:fixed;inset:0;width:100vw;height:100vh;aspect-ratio:auto;background:transparent}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>St. Olaf leaves his throne</h1>
+  <div class="stage" id="stage" role="img" aria-label="St. Olaf steps out of the centre arch of the Nidaros altar frontal, chops a floating window layout into a Fibonacci spiral with his axe, and returns to his arch.">
+    <div id="frame">
+      <img class="base" src="art/saint-olaf.jpg" alt="">
+      <div id="patches"></div>
+      <div id="win">
+        <img id="float" src="shots/nidaros/layout-float.jpg" alt="">
+        <img id="dwin" src="shots/nidaros/layout-dwindle.jpg" alt="" style="opacity:0">
+        <div id="tiles"></div>
+        <div id="flash"></div>
+      </div>
+      <div id="olaf">
+        <div class="pc" id="axe"><div class="pc" id="haft"><img id="haftimg" src="art/saint-olaf.jpg" alt=""></div><img id="axeimg" src="art/saint-olaf.jpg" alt=""></div>
+        <div class="pc" id="body"><img id="bodyimg" src="art/saint-olaf.jpg" alt=""></div>
+      </div>
+      <div id="slash"></div>
+    </div>
+  </div>
+  <button id="again">play again</button>
+  <p class="cap">Cut from the altar frontal of St. Olaf, Nidaros Cathedral, Trondheim (c. 1300). Screenshots: olaf, floating and dwindle (Fibonacci) layouts.</p>
+</div>
+<script>
+// ---- the cut: outlines in painting pixels (962x838) -------------------------------
+const BODY = [[418,240],[426,231],[440,222],[455,214],[470,211],[490,213],[506,219],[521,228],[531,240],[529,250],
+  [516,256],[510,264],[507,285],[503,305],[501,318],[520,324],[545,330],[560,343],[566,358],[572,357],[575,341],
+  [571,333],[580,321],[589,332],[586,341],[590,356],[600,370],[605,388],[609,402],[608,420],[601,436],[594,447],
+  [593,470],[596,500],[597,600],[599,700],[603,748],[601,775],[586,792],[560,795],[500,795],[452,795],[428,792],
+  [433,760],[436,700],[436,600],[434,520],[436,484],[425,482],[411,479],[408,466],[414,451],[430,446],[434,438],
+  [432,400],[430,360],[432,336],[441,326],[456,321],[464,317],[450,311],[437,301],[429,286],[426,266],[419,256],[413,248]];
+const AXE = [[383,269],[391,277],[397,290],[404,300],[413,302],[416,296],[427,296],[428,450],[428,790],[414,790],
+  [414,452],[413,334],[404,334],[396,344],[386,350],[376,342],[370,326],[367,308],[370,289],[376,277]];
+// the axe: head and grip turn with his hand; the haft below the hand tucks away for the chop
+const AXE_TOP = AXE.slice(0, 8).concat([[427,472],[414,472]], AXE.slice(11));
+const AXE_LOW = [[414,470],[428,470],[428,790],[414,790]];
+const poly = p => "polygon(" + p.map(([x, y]) => x + "px " + y + "px").join(",") + ")";
+document.getElementById("bodyimg").style.clipPath = poly(BODY);
+document.getElementById("axeimg").style.clipPath = poly(AXE_TOP);
+document.getElementById("haftimg").style.clipPath = poly(AXE_LOW);
+
+// ---- the patch: what the arch looks like with him gone ---------------------------
+// Each fill stretches a clean strip of the painting over a rectangle; the fills are
+// clipped to his outline, so only the hole is covered.
+function fill(d, s, extra) {   // d, s: [x, y, w, h] dest and source rectangles in painting px
+  const kx = d[2] / s[2], ky = d[3] / s[3];
+  return `<i style="left:${d[0]}px;top:${d[1]}px;width:${d[2]}px;height:${d[3]}px;` +
+    `background-size:${962 * kx}px ${838 * ky}px;background-position:${-s[0] * kx}px ${-s[1] * ky}px;${extra || ""}"></i>`;
+}
+function tileFill(d, s, k) {      // cover d with strips of s, k times as wide, every other one mirrored;
+  let h = "";                        // each strip spans the full height of d (the panel's brushwork runs up and down)
+  for (let i = 0, x = d[0]; x < d[0] + d[2]; i++, x += s[2] * k)
+    h += fill([x, d[1], s[2] * k, d[3]], s, i % 2 ? "transform:scaleX(-1)" : "");
+  return h;
+}
+const FILLS =
+  tileFill([380, 340, 240, 162], [364, 360, 38, 140], 2) +            // the cream panel of the arch, above the horns
+  tileFill([380, 500, 240, 272], [364, 596, 38, 176], 2) +            // and below them
+  tileFill([380, 770, 240, 40], [352, 772, 56, 30], 1) +              // the ground he stood on
+  fill([596, 350, 22, 135], [596, 560, 22, 135]) +                    // the right column behind his orb hand
+  tileFill([395, 200, 175, 146], [526, 250, 18, 60], 2) +                  // the gable behind crown and shoulders
+  fill([420, 226, 106, 112], [507, 246, 14, 76], "clip-path:ellipse(50% 50%);box-shadow:inset 0 0 0 3px rgba(110,30,14,.55)") + // the empty halo
+  fill([398, 262, 18, 90], [398, 262, 18, 90]) +                      // (axe hole) the gable right of the blade
+  fill([360, 262, 40, 66], [399, 262, 14, 66]) +
+  fill([360, 326, 40, 30], [341, 326, 32, 30]);                       // the column capital under the blade tip
+document.getElementById("patches").innerHTML =
+  [BODY, AXE, [[410, 300], [440, 300], [440, 792], [410, 792]]]   // the last: the sliver between haft and cloak
+    .map(p => `<div class="patch" style="clip-path:${poly(p)}">${FILLS}</div>`).join("");
+
+// ---- dwindle tiles: the order the spiral splits (fractions of the 1440x900 shot) ---
+const TILES = [[0, 0, 1440, 900], [0, 56, 798, 844], [798, 56, 642, 418], [798, 474, 320, 426], [1118, 474, 322, 426]];
+const LINES = [[798, 60, 4, 836], [802, 472, 634, 4], [1116, 476, 4, 420]];   // split lines, x y w h
+const S = 600 / 1440;
+document.getElementById("tiles").innerHTML =
+  TILES.slice(1).map(([x, y, w, h]) => `<div class="tile" style="clip-path:inset(${y * S}px ${600 - (x + w) * S}px ${375 - (y + h) * S}px ${x * S}px)"></div>`).join("") +
+  LINES.map(([x, y, w, h]) => `<div class="line" style="left:${x * S}px;top:${y * S}px;width:${Math.max(2, w * S)}px;height:${Math.max(2, h * S)}px"></div>`).join("");
+
+// ---- timeline: every pose is a pure function of t (seconds) ----------------------
+const END = 6.6;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const io = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;   // ease in-out
+const out = p => 1 - Math.pow(1 - p, 3);
+const inn = p => p * p * p;
+const lerp = (a, b, p) => a + (b - a) * p;
+const bump = (t, a, m, b) => t <= a || t >= b ? 0 : t < m ? io(seg(t, a, m)) : 1 - io(seg(t, m, b));
+const AWAY = -320;            // his feet move from x 510 (arch) to x 190 (the left panels)
+
+function pose(t) {
+  let x = 0, y = 0, r = 0, sx = 1, sy = 1, lift = 0;
+  // crouch, jump left, land
+  const c1 = bump(t, .25, .55, .75);
+  sx += .04 * c1; sy -= .08 * c1;
+  if (t > .55 && t < 1.3) {
+    const p = seg(t, .55, 1.3), e = io(p);
+    x = AWAY * e; y = -150 * 4 * p * (1 - p); r = -7 * Math.sin(p * Math.PI);
+    sy += .05 * Math.sin(p * Math.PI); sx -= .02 * Math.sin(p * Math.PI);
+  } else if (t >= 1.3) x = AWAY;
+  const l1 = bump(t, 1.28, 1.42, 1.75);
+  sy -= .1 * l1; sx += .05 * l1;
+  // wind-up, chop, recover (feet step toward the window)
+  const wind = io(seg(t, 2.25, 2.6)), chop = Math.pow(seg(t, 2.6, 2.76), 1.6), back = io(seg(t, 3.35, 3.95));
+  const step = (75 * out(seg(t, 2.5, 2.76))) * (1 - back);
+  x += step - 12 * wind * (1 - chop);
+  r += (-5 * wind) * (1 - chop) + 7 * chop * (1 - back);
+  let ar = -25 * wind * (1 - chop) + 78 * chop, as = 1 + .5 * chop;
+  ar = lerp(ar, 0, back); as = lerp(as, 1, back);
+  ar += -4 * Math.sin(seg(t, .55, 1.3) * Math.PI) + -3 * Math.sin(seg(t, 5.0, 5.75) * Math.PI);
+  ar += 6 * bump(t, 2.76, 2.85, 3.2);   // recoil
+  // jump home, land, settle
+  if (t > 5.0) {
+    const p = seg(t, 5.0, 5.75), e = io(p);
+    x = AWAY * (1 - e); y = -150 * 4 * p * (1 - p); r = 7 * Math.sin(p * Math.PI);
+    sy = 1 + .05 * Math.sin(p * Math.PI); sx = 1 - .02 * Math.sin(p * Math.PI);
+    const l2 = bump(t, 5.72, 5.86, 6.2);
+    sy -= .09 * l2; sx += .045 * l2;
+  }
+  lift = clamp(seg(t, .3, .6) - seg(t, 5.9, 6.25));
+  if (t >= END) { x = y = r = 0; sx = sy = 1; ar = 0; as = 1; lift = 0; }
+  const haft = 1 - io(seg(t, 2.0, 2.3)) + io(seg(t, 3.75, 4.1));
+  return { x, y, r, sx, sy, ar, as, lift, haft: t >= END ? 1 : haft };
+}
+
+const $ = id => document.getElementById(id);
+const olaf = $("olaf"), axe = $("axe"), haft = $("haft"), win = $("win"), patches = $("patches"), slash = $("slash"), flash = $("flash"),
+  dwin = $("dwin"), floatImg = $("float"), tiles = [...document.querySelectorAll("#win .tile")], lines = [...document.querySelectorAll("#win .line")],
+  frame = $("frame");
+
+function render(t) {
+  const p = pose(t);
+  olaf.style.transform = p.lift || p.x ? `translate(${p.x}px,${p.y}px) rotate(${p.r}deg) scale(${p.sx},${p.sy})` : "none";
+  olaf.style.filter = p.lift > 0 ? `drop-shadow(${7 * p.lift}px ${10 * p.lift}px ${6 * p.lift}px rgba(15,8,2,${.55 * p.lift}))` : "none";
+  haft.style.transform = p.haft < 1 ? `scaleY(${p.haft})` : "none";
+  haft.style.opacity = p.haft < 1 ? Math.min(1, p.haft * 1.5) : "";
+  axe.style.transform = p.ar || p.as !== 1 ? `rotate(${p.ar}deg) scaleY(${p.as})` : "none";
+  patches.style.visibility = t > .2 && t < 6.3 ? "visible" : "hidden";
+  // the window: slides in, splits, slides out
+  const wx = 700 * (1 - out(seg(t, 1.35, 2.15))) + 720 * inn(seg(t, 4.45, 5.1));
+  win.style.visibility = wx < 690 ? "visible" : "hidden";
+  win.style.transform = `translateX(${wx}px)`;
+  const hit = 2.76;
+  slash.style.opacity = bump(t, hit - .03, hit + .02, hit + .32);
+  slash.style.transform = `translate(450px,${395 + 12 * seg(t, hit - .03, hit + .3)}px) rotate(9deg) scaleX(${out(seg(t, hit - .03, hit + .1))})`;
+  flash.style.opacity = .85 * bump(t, hit, hit + .03, hit + .28);
+  tiles.forEach((el, i) => {
+    const q = out(seg(t, hit + .08 + i * .16, hit + .3 + i * .16));
+    el.style.opacity = q;
+    el.style.transform = `scale(${.9 + .1 * q})`;
+    el.style.transformOrigin = `${(TILES[i + 1][0] + TILES[i + 1][2] / 2) * S}px ${(TILES[i + 1][1] + TILES[i + 1][3] / 2) * S}px`;
+  });
+  lines.forEach((el, i) => el.style.opacity = bump(t, hit + .04 + i * .16, hit + .12 + i * .16, hit + .55 + i * .16));
+  floatImg.style.filter = `brightness(${1 - .45 * seg(t, hit, hit + .4)})`;
+  dwin.style.opacity = seg(t, 3.6, 3.9);
+  // a small shake on the hit, gone by 3.1 s
+  const sh = bump(t, hit, hit + .02, hit + .3);
+  frame.dataset.shake = sh ? `translate(${3 * sh * Math.sin(t * 160)}px,${2 * sh * Math.cos(t * 210)}px)` : "";
+  fit();
+}
+
+// fit the 962x838 frame to the stage (contain), centred
+function fit() {
+  const st = $("stage"), k = Math.min(st.clientWidth / 962, st.clientHeight / 838);
+  const ox = (st.clientWidth - 962 * k) / 2, oy = (st.clientHeight - 838 * k) / 2;
+  frame.style.transform = `translate(${ox}px,${oy}px) scale(${k}) ${frame.dataset.shake || ""}`;
+}
+addEventListener("resize", fit);
+
+const q = new URLSearchParams(location.search);
+if (q.has("bare")) document.body.classList.add("bare");
+const fixed = parseFloat(q.get("t"));
+// The clock can stop at HOLD (Fibonacci layout on screen, Olaf out, axe back) while the
+// parent says the mouse is still over the picture: it posts "throne-hold" / "throne-release".
+// Released before HOLD, the clock just runs through.
+const HOLD = 4.3;
+let hold = false, vt = 0, last = 0, raf = 0;
+addEventListener("message", e => {
+  if (e.data === "throne-hold") hold = true;
+  else if (e.data === "throne-release") hold = false;
+});
+function tick(now) {
+  const before = vt;
+  vt += Math.min(.1, (now - last) / 1000);     // a stalled tab resumes where it was, not ahead
+  last = now;
+  if (hold && before <= HOLD) vt = Math.min(vt, HOLD);
+  render(Math.min(vt, END));
+  if (vt < END) raf = requestAnimationFrame(tick);
+  else window.parent.postMessage("throne-done", "*");
+}
+function play() { cancelAnimationFrame(raf); vt = 0; render(0); raf = requestAnimationFrame(now => { last = now; tick(now); }); }
+$("again").onclick = play;
+render(0);
+if (!isNaN(fixed)) render(fixed);              // ?t=2.8 freezes on that frame (frame checks)
+else if (document.readyState === "complete") play();
+else addEventListener("load", play);
+</script>
+</body>
+</html>

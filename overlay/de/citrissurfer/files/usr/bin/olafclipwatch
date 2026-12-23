@@ -1,0 +1,8 @@
+#!/bin/sh
+# olafclipwatch: keep the clipboard history (Super+V in olafbar).
+# wl-paste runs `olafbar --clip-store` once per copy; it saves the copy under
+# $XDG_RUNTIME_DIR/olaf/clipboard (memory only: cleared at reboot). Secrets marked
+# by password managers and copies made while the screen is locked are skipped.
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) PATH="$HOME/.local/bin:$PATH" ;; esac
+command -v wl-paste >/dev/null 2>&1 || exit 0
+exec wl-paste --watch olafbar --clip-store

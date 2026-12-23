@@ -1,0 +1,41 @@
+# olafcitrissurfer: the citrissurfer desktop on olafbase.
+# Sway (SwayFX) + our Rust widgets (olafbar, olafsettings) + apps (Steam, VS Code, ...).
+# Built by `make build-citrissurfer`; tagged docker.io/mjh0x333/olafcitrissurfer:<version>.
+ARG BASE=docker.io/mjh0x333/olafbase:latest
+ARG WIDGET=localhost/olafwidget:latest
+# APPS=0 leaves out the big apps (apps.txt: Steam, VS Code) for quicker test builds
+ARG APPS=1
+FROM ${WIDGET} AS widget
+FROM ${BASE}
+ARG APPS
+
+# extra repos: SwayFX (COPR), VS Code (Microsoft); RPM Fusion free + nonfree (Steam)
+COPY repos/ /etc/yum.repos.d/
+COPY packages.txt apps.txt /tmp/
+# the dnf cache is a build cache (kept in the builder VM between builds, never in the image)
+RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
+    dnf -y --setopt=keepcache=True install \
+      "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm" \
+      "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm" \
+ && grep -vE '^\s*(#|$)' /tmp/packages.txt | xargs dnf -y --setopt=keepcache=True install \
+ && rm -f /tmp/packages.txt && find /var/log -type f -delete
+# big apps in their own layer: changing a small package above doesn't reinstall them
+RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
+    if [ "$APPS" = 1 ]; then grep -vE '^\s*(#|$)' /tmp/apps.txt | xargs dnf -y --setopt=keepcache=True install; fi \
+ && rm -rf /tmp/* && find /var/log -type f -delete
+
+COPY files/ /
+
+# Rust desktop UI, built by `make build-widget` (scratch image with /out/{bin,share,src})
+COPY --from=widget /out/bin/ /usr/bin/
+COPY --from=widget /out/share/assets/ /usr/share/olaf/assets/
+COPY --from=widget /out/share/man/man1/ /usr/share/man/man1/
+# its source, for olafdev (copied to ~/src/olafwidget, rebuilt there, live reloaded)
+COPY --from=widget /out/src/ /usr/share/olaf/src/
+
+RUN chmod +x /usr/bin/olaf* \
+ # point the greeter at our session (edit in place so the distro's greeter user is kept)
+ && sed -i 's|^command = .*|command = "tuigreet --time --asterisks --remember --cmd olafswaysession"|' /etc/greetd/config.toml \
+ && systemctl enable greetd \
+ && systemctl set-default graphical.target \
+ && bootc container lint

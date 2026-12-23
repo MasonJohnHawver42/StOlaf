@@ -1,0 +1,5 @@
+# Big apps, in their own image layer. Test builds leave them out (APPS=0, `make build-de TEST=1`).
+# VS Code (repos/vscode.repo): default editor for code + config files
+code
+# Steam (RPM Fusion nonfree; pulls the 32-bit i686 libraries it needs)
+steam

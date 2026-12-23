@@ -1,0 +1,58 @@
+#!/bin/sh
+# Edit and live-reload the desktop UI (olafbar, olafsettings).
+# The image ships the source in /usr/share/olaf/src; you work on your own copy.
+#   olafdev            build + install + reload (same as: olafdev build && olafdev reload)
+#   olafdev src        copy the source to ~/src/olafwidget (once) and print the path
+#   olafdev build      cargo build --release, install the binaries to ~/.local/bin
+#   olafdev reload     restart the bar and popups, close Settings, re-apply the theme
+#   olafdev reset      go back to the image's binaries (removes the ones in ~/.local/bin)
+# Your copies in ~/.local/bin win over /usr/bin (they are first on PATH).
+set -eu
+SRC=${OLAF_SRC:-$HOME/src/olafwidget}
+BIN=$HOME/.local/bin
+
+src() {
+  if [ ! -d "$SRC" ]; then
+    mkdir -p "$(dirname "$SRC")"
+    cp -r /usr/share/olaf/src "$SRC"
+    chmod -R u+w "$SRC"
+    echo "copied the source to $SRC" >&2
+  fi
+  echo "$SRC"
+}
+
+build() {
+  src >/dev/null
+  (cd "$SRC" && cargo build --release)
+  mkdir -p "$BIN" "$HOME/.local/share/olaf"
+  # install by copy-then-rename: a running bar keeps its old file until it restarts
+  for b in olafbar olafsettings; do
+    cp "$SRC/target/release/$b" "$BIN/.$b.new" && mv -f "$BIN/.$b.new" "$BIN/$b"
+  done
+  # shipped themes + assets from your copy (your ~/.config/olaf files are left alone)
+  cp -r "$SRC/assets" "$HOME/.local/share/olaf/"
+  echo "installed olafbar + olafsettings to $BIN"
+}
+
+reload() {
+  # Settings is a normal window: close it so the next open runs the new binary
+  pkill -x -f "[^ ]*olafsettings( .*)?" 2>/dev/null || true
+  olafsettings --apply-theme 2>/dev/null || true
+  # sway restarts swaybar_command (olafbarlaunch -> olafbar) on reload
+  swaymsg reload >/dev/null
+  echo "reloaded"
+}
+
+reset() {
+  rm -f "$BIN/olafbar" "$BIN/olafsettings"
+  reload
+}
+
+case "${1:-all}" in
+  src) src ;;
+  build) build ;;
+  reload) reload ;;
+  reset) reset ;;
+  all) build && reload ;;
+  *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac

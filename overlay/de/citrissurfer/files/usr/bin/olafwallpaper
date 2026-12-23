@@ -1,0 +1,16 @@
+#!/bin/sh
+# Set the wallpaper: the user's choice (~/.config/olaf/wallpaper, a link or a
+# copy - Settings > Appearance writes it), else the default landscape: a photo with
+# colour and depth is what makes the frosted glass read as glass.
+# swaymsg joins its arguments into one sway command, so the path is quoted for
+# sway's parser; a path with a quote or backslash in it is skipped, never passed.
+for f in "$HOME/.config/olaf/wallpaper" \
+         "$HOME/.local/share/backgrounds/olaf/teton.jpg" \
+         /usr/share/backgrounds/olaf/teton.jpg; do
+  [ -e "$f" ] || continue
+  p=$(readlink -f "$f") || continue
+  case $p in *\"*|*\\*|*"
+"*) continue ;; esac
+  exec swaymsg -q output '*' bg "\"$p\"" fill '#161616'
+done
+swaymsg -q output '*' bg '#161616' solid_color

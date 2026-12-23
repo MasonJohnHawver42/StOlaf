@@ -1,0 +1,17 @@
+# olafbase: Fedora bootc + what every machine needs, whatever the desktop.
+# Built by `make build-base`; tagged docker.io/mjh0x333/olafbase:<version> (version: version.txt).
+ARG FEDORA_VERSION=45
+FROM quay.io/fedora/fedora-bootc:${FEDORA_VERSION}
+
+COPY packages.txt /tmp/packages.txt
+# the dnf cache is a build cache (kept in the builder VM between builds, never in the image)
+RUN --mount=type=cache,target=/var/cache/libdnf5,sharing=locked \
+    grep -vE '^\s*(#|$)' /tmp/packages.txt | xargs dnf -y --setopt=keepcache=True install \
+ && rm -rf /tmp/* && find /var/log -type f -delete
+
+COPY files/ /
+
+RUN systemctl enable NetworkManager bluetooth firewalld cups.socket avahi-daemon tuned tuned-ppd \
+      fwupd-refresh.timer \
+      virtqemud.socket virtnetworkd.socket virtstoraged.socket virtnodedevd.socket \
+ && bootc container lint

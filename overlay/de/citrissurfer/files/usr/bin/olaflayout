@@ -1,0 +1,692 @@
+#!/usr/bin/python3 -Wignore::SyntaxWarning
+"""olaflayout: dwm-style per-workspace layouts for sway.
+
+  olaflayout daemon        run from the sway config (one instance per session)
+  olaflayout set <name>    set the focused workspace's layout
+  olaflayout next | prev   cycle through layouts
+  olaflayout menu          choose from a fuzzel menu
+  olaflayout move <dir>    move the focused window left/right/up/down within the layout
+  olaflayout zoom          make the focused window the master (on the master: swap with the next)
+
+Environment (until these move into the settings file):
+  OLAF_NEW_WINDOW    where a new window opens: master (default) | stack-top |
+                     stack-bottom | after-focused
+  OLAF_MASTER_RATIO  share of the master area in tile / dwindle (default 0.55)
+
+Sway itself only knows split/tabbed/stacked containers; the daemon gets dwm-like
+behaviour by setting the split direction before a window opens (dwindle), moving
+new windows into the stack (master/stack), or re-inserting every window in order
+when the layout changes. State lives in $XDG_RUNTIME_DIR/olaflayout.json;
+clients notify the daemon (and the bar) with a sway "tick" event.
+
+Moving a window in a managed layout swaps it with its neighbour in that direction
+(sway's own `move` re-parents windows and destroys the pattern). Key bindings send
+"olaflayout:move:<dir>" ticks so the warm daemon does the work at once.
+"""
+import fcntl
+import json
+import os
+import subprocess
+import sys
+import time
+
+import i3ipc
+
+# name: (bar symbol, description)
+LAYOUTS = {
+    "tile":     ("[]=", "master / stack"),
+    "bstack":   ("TTT", "bottom stack"),
+    "dwindle":  ("[\\]", "fibonacci (dwindle)"),
+    "centered": ("|M|", "centered master"),
+    "middle":   ("=M=", "middle band"),
+    "grid":     ("###", "grid"),
+    "columns":  ("|||", "columns"),
+    "rows":     ("===", "rows"),
+    "monocle":  ("[M]", "monocle (tabbed)"),
+    "stacked":  ("[S]", "stacked"),
+    "float":    ("><>", "floating"),
+    "manual":   ("[+]", "manual (plain sway)"),
+}
+# laid out from scratch (one command chain) whenever a window opens or closes
+GROUPED = ("bstack", "centered", "middle", "grid", "columns", "rows")
+ORDER = list(LAYOUTS)
+DEFAULT = os.environ.get("OLAF_LAYOUT_DEFAULT", "tile")
+NEW_WINDOW = os.environ.get("OLAF_NEW_WINDOW", "master")
+if NEW_WINDOW not in ("master", "stack-top", "stack-bottom", "after-focused"):
+    NEW_WINDOW = "master"
+try:
+    MASTER_RATIO = min(0.9, max(0.1, float(os.environ.get("OLAF_MASTER_RATIO", "0.55"))))
+except ValueError:
+    MASTER_RATIO = 0.55
+# no /tmp fallback: a world-writable state file would let anyone steer the layouts
+RUNTIME = os.environ.get("XDG_RUNTIME_DIR") or sys.exit("olaflayout: XDG_RUNTIME_DIR is not set")
+STATE = os.path.join(RUNTIME, "olaflayout.json")
+LOCK = os.path.join(RUNTIME, "olaflayout.lock")
+TICK = "olaflayout"
+
+
+# ---------- state ----------
+def load():
+    try:
+        with open(STATE) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def save(state):
+    tmp = STATE + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(state, f)
+    os.replace(tmp, STATE)
+
+
+def layout_of(ws_name):
+    lay = load().get(ws_name, DEFAULT)
+    return lay if lay in LAYOUTS else DEFAULT
+
+
+# ---------- tree helpers ----------
+def focused_ws_name(i3):
+    for w in i3.get_workspaces():
+        if w.focused:
+            return w.name
+    return None
+
+
+def get_ws(i3, name):
+    for w in i3.get_tree().workspaces():
+        if w.name == name:
+            return w
+    return None
+
+
+def tiled(con):
+    """Tiled windows under con, in left-to-right / top-to-bottom order."""
+    out = []
+    for c in con.nodes:
+        if c.nodes:
+            out += tiled(c)
+        elif c.type == "con":
+            out.append(c)
+    return out
+
+
+def floating(ws):
+    out = []
+    for f in ws.floating_nodes:
+        out += tiled(f) if f.nodes else [f]
+    return out
+
+
+# The daemon's own window order per workspace, master first. Sway's tree order is
+# not it: in centered / middle the tree is [side..., MASTER, side...].
+ORDERS = {}
+# the window focused before the current one (for new_window = after-focused)
+FOCUS = [None, None]
+
+
+def infer_order(ws, layout, wins):
+    """First sight of a workspace: read the logical order back out of the tree."""
+    if layout in ("centered", "middle") and len(ws.nodes) == 3:
+        side_a, mid, side_b = (tiled(n) for n in ws.nodes)
+        if len(mid) == 1:
+            # groups_of puts rest[0::2] after the master and rest[1::2] before it
+            rest = []
+            for i in range(max(len(side_a), len(side_b))):
+                rest += side_b[i:i + 1] + side_a[i:i + 1]
+            return mid + rest
+    return wins
+
+
+def logical(ws, layout):
+    """The workspace's tiled windows in the daemon's order (master first)."""
+    wins = tiled(ws)
+    by_id = {w.id: w for w in wins}
+    order = [i for i in ORDERS.get(ws.name, []) if i in by_id]
+    if not order:
+        order = [w.id for w in infer_order(ws, layout, wins)]
+    order += [w.id for w in wins if w.id not in order]
+    ORDERS[ws.name] = order
+    return [by_id[i] for i in order]
+
+
+def cmd(i3, s):
+    i3.command(s)
+
+
+# when we last re-laid windows out ourselves: our own `floating enable/disable`
+# steps fire floating events too, which must not trigger another rebuild
+LAST_CHAIN = [0.0]
+
+
+def chain(i3, cmds):
+    """Run commands as ONE sway command list. Sway applies them in order but
+    commits the result once, so every window moves in the same frame (separate
+    calls repaint after each step: slow, and you see every intermediate shape)."""
+    cmds = [c for c in cmds if c]
+    if cmds:
+        i3.command("; ".join(cmds))
+        LAST_CHAIN[0] = time.monotonic()
+
+
+# ---------- layout logic ----------
+def prepare(i3, layout):
+    """Before the next window opens: set the split on the focused window."""
+    f = i3.get_tree().find_focused()
+    if f is None or f.type != "con" or f.fullscreen_mode or f.parent is None:
+        return
+    if f.parent.layout in ("tabbed", "stacked"):
+        return
+    if layout == "tile":
+        ws = f.workspace()
+        if ws is not None and len(tiled(ws)) == 1 and f.parent.layout != "splith":
+            cmd(i3, "splith")
+
+
+def tile_ok(ws):
+    """Is the workspace shaped [master, stack-container]?"""
+    return len(ws.nodes) == 2 and not ws.nodes[0].nodes and bool(ws.nodes[1].nodes)
+
+
+def leafish(c):
+    """A window, or wrappers around exactly one window."""
+    while len(c.nodes) == 1:
+        c = c.nodes[0]
+    return not c.nodes
+
+
+def spiral(ws):
+    """Walk the [win, [win, [...]]] chain: list of (container, children, depth),
+    or None when the tree is not one spiral. Single-child wrappers are skipped."""
+    levels, node, depth = [], ws, 0
+    while True:
+        kids = node.nodes
+        while len(kids) == 1 and kids[0].nodes:
+            node, kids = kids[0], kids[0].nodes
+        if len(kids) < 2:
+            return levels
+        if len(kids) != 2 or not leafish(kids[0]):
+            return None
+        levels.append((node, kids, depth))
+        if leafish(kids[1]):
+            return levels
+        node, depth = kids[1], depth + 1
+
+
+def dwindle_ok(ws):
+    return spiral(ws) is not None
+
+
+def orient(depth):
+    return "splith" if depth % 2 == 0 else "splitv"
+
+
+def reorient_cmds(ws):
+    """Commands that alternate the split directions down the spiral (h, v, h, ...)."""
+    return [f"[con_id={kids[0].id}] layout {orient(depth)}"
+            for node, kids, depth in spiral(ws) or [] if node.layout != orient(depth)]
+
+
+def reorient(i3, ws, then=()):
+    chain(i3, reorient_cmds(ws) + list(then))
+
+
+def append(i3, ws_name, wid, tail_id=None, depth=None):
+    """Move window wid right after the tail window (default: the spiral's last),
+    in a new split around the tail. In place: no floating, no flash."""
+    ws = get_ws(i3, ws_name)
+    if tail_id is None:
+        others = [w for w in tiled(ws) if w.id != wid]
+        if not others:
+            return
+        tail_id = others[-1].id
+    if depth is None:
+        depth = len(spiral(ws) or [])
+    mark = f"_ol_tail_{ws.id}"
+    chain(i3, [
+        f"[con_id={tail_id}] split {'h' if depth % 2 == 0 else 'v'}",
+        f'[con_id={tail_id}] mark --add "{mark}"',
+        f'[con_id={wid}] move container to mark "{mark}"',
+        f'unmark "{mark}"',
+    ])
+
+
+def place(i3, ws_name, layout, wid, allow_rebuild=True):
+    """After window wid became tiled on ws_name: put it where the layout wants it."""
+    if layout == "float":
+        cmd(i3, f"[con_id={wid}] floating enable")
+        return
+    if layout in ("manual", "monocle", "stacked"):
+        return
+    if NEW_WINDOW != "stack-bottom":
+        ws = get_ws(i3, ws_name)
+        if ws is None:
+            return
+        known = [w for w in logical(ws, layout) if w.id != wid]
+        new = next((w for w in tiled(ws) if w.id == wid), None)
+        if new is None or not known:
+            ORDERS[ws_name] = [wid]
+            return
+        if NEW_WINDOW == "master":
+            order = [new] + known
+        elif NEW_WINDOW == "stack-top":
+            order = known[:1] + [new] + known[1:]
+        else:  # after-focused
+            # sway may have sent the new window's focus event already, or not yet
+            prev = FOCUS[1] if FOCUS[0] == wid else FOCUS[0]
+            at = next((i for i, w in enumerate(known) if w.id == prev), len(known) - 1)
+            order = known[:at + 1] + [new] + known[at + 1:]
+        rebuild(i3, ws_name, layout, order=order)
+        cmd(i3, f"[con_id={wid}] focus")
+        return
+    # stack-bottom: the new window joins the end (old behaviour, done in place)
+    ws = get_ws(i3, ws_name)
+    if ws is not None:
+        ORDERS[ws_name] = [w.id for w in logical(ws, layout) if w.id != wid] + [wid]
+    if layout in GROUPED:
+        rebuild(i3, ws_name, layout)
+        cmd(i3, f"[con_id={wid}] focus")
+        return
+    if layout == "dwindle":
+        ws = get_ws(i3, ws_name)
+        if ws is None:
+            return
+        wins = tiled(ws)
+        # a new window always continues the spiral at its end, wherever focus was
+        if len(wins) > 2 and (wins[-1].id != wid or not dwindle_ok(ws)):
+            append(i3, ws_name, wid)
+            ws = get_ws(i3, ws_name)
+        if dwindle_ok(ws):
+            reorient(i3, ws, then=[f"[con_id={wid}] focus"])
+        elif allow_rebuild:
+            rebuild(i3, ws_name, layout)
+            cmd(i3, f"[con_id={wid}] focus")
+        return
+    if layout != "tile":
+        return
+    ws = get_ws(i3, ws_name)
+    if ws is None:
+        return
+    wins = tiled(ws)
+    if len(wins) < 2:
+        return
+    others = [n for n in ws.nodes if n.id != wid]  # top level without the new window
+    if len(wins) == 2 and len(ws.nodes) == 2:
+        # [master, new] side by side -> wrap the new one into the stack column
+        cmd(i3, f"[con_id={wins[1].id}] split v")
+        cmd(i3, f"[con_id={wins[0].id}] resize set width {round(MASTER_RATIO * 100)} ppt")
+    elif len(others) == 2 and not others[0].nodes and others[1].nodes:
+        # [master, stack] exists; the new window is in the stack or beside it
+        stack = tiled(others[1])
+        if wid not in {c.id for c in stack}:
+            mark = f"_ol_stack_{ws.id}"
+            cmd(i3, f'[con_id={stack[-1].id}] mark --add "{mark}"')
+            cmd(i3, f'[con_id={wid}] move container to mark "{mark}"')
+            cmd(i3, f'unmark "{mark}"')
+        # new windows always go to the bottom of the stack
+        for _ in range(len(stack) + 1):
+            ws = get_ws(i3, ws_name)
+            col = tiled(ws.nodes[1]) if ws is not None and tile_ok(ws) else []
+            if not col or col[-1].id == wid:
+                break
+            cmd(i3, f"[con_id={wid}] move down")
+    elif allow_rebuild:
+        rebuild(i3, ws_name, layout)
+        return
+    cmd(i3, f"[con_id={wid}] focus")
+
+
+def groups_of(layout, ids):
+    """(outer split, groups of window ids) for the GROUPED layouts: the workspace is
+    split `outer` into the groups, each group split the other way."""
+    n = len(ids)
+    if layout == "bstack":    # master on top, the rest side by side below
+        return "v", [ids[:1], ids[1:]] if n > 1 else [ids]
+    if layout == "centered":  # master in the middle, the rest alternate right / left
+        if n == 1:
+            return "h", [ids]
+        rest = ids[1:]
+        right, left = rest[0::2], rest[1::2]
+        return "h", [g for g in (left, ids[:1], right) if g]
+    if layout == "middle":    # centered on its side: master as a band across the middle,
+        if n == 1:            # the rest side by side in rows below / above
+            return "v", [ids]
+        rest = ids[1:]
+        below, above = rest[0::2], rest[1::2]
+        return "v", [g for g in (above, ids[:1], below) if g]
+    if layout == "grid":      # near-square: columns of (almost) equal height
+        cols = 1
+        while cols * cols < n:
+            cols += 1
+        base, extra = divmod(n, cols)
+        out, i = [], 0
+        for c in range(cols):
+            # the extra rows go to the LAST columns: the master's column keeps big cells
+            k = base + (1 if c >= cols - extra else 0)
+            if k:
+                out.append(ids[i:i + k])
+            i += k
+        return "h", out
+    if layout == "rows":
+        return "v", [[w] for w in ids]
+    return "h", [[w] for w in ids]  # columns
+
+
+def groups_cmds(outer, groups):
+    """Drop floating windows back in as `groups` (see groups_of). `floating disable`
+    puts a window right after the focused tiled one, inside its split."""
+    inner = "v" if outer == "h" else "h"
+    heads = [g[0] for g in groups]
+    c = [f"[con_id={heads[0]}] floating disable", f"[con_id={heads[0]}] layout split{outer}"]
+    for a, b in zip(heads, heads[1:]):
+        c += [f"[con_id={a}] focus", f"[con_id={b}] floating disable"]
+    for g in groups:
+        if len(g) < 2:
+            continue
+        c += [f"[con_id={g[0]}] focus", f"[con_id={g[0]}] split {inner}"]
+        for a, b in zip(g, g[1:]):
+            c += [f"[con_id={a}] focus", f"[con_id={b}] floating disable"]
+    return c
+
+
+def rebuild(i3, ws_name, layout, include_floating=False, order=None):
+    """Re-arrange every window of the workspace for `layout`, as one command list.
+
+    Lift every window out (floating), then drop them back one after another into
+    the right split: `floating disable` puts a window right after the focused tiled
+    one, and `split h|v` on that one first makes the new split. All of it runs in a
+    single chain, so sway shows only the result: no floating flash, one repaint."""
+    ws = get_ws(i3, ws_name)
+    if ws is None:
+        return
+    if order is None:
+        order = logical(ws, layout) + (floating(ws) if include_floating else [])
+    wins = order
+    if not wins:
+        return
+    f = i3.get_tree().find_focused()
+    fid = f.id if f is not None and f.type in ("con", "floating_con") else None
+    ids = [w.id for w in wins]
+    ORDERS[ws_name] = list(ids)
+
+    c = [f"[con_id={w}] floating enable" for w in ids]
+    if layout in GROUPED:
+        outer, groups = groups_of(layout, ids)
+        c += groups_cmds(outer, groups)
+        if layout == "centered" and len(groups) == 3:
+            c.append(f"[con_id={ids[0]}] resize set width 50 ppt")
+        elif layout == "middle" and len(groups) == 3:
+            c.append(f"[con_id={ids[0]}] resize set height 50 ppt")
+        elif layout == "bstack" and len(groups) == 2:
+            c.append(f"[con_id={ids[0]}] resize set height 55 ppt")
+        c.append(f"[con_id={fid if fid is not None else ids[0]}] focus")
+        chain(i3, c)
+        return
+    c += [f"[con_id={ids[0]}] floating disable", f"[con_id={ids[0]}] layout splith"]
+    for i in range(1, len(ids)):
+        prev = ids[i - 1]
+        c.append(f"[con_id={prev}] focus")
+        if layout == "dwindle":
+            c.append(f"[con_id={prev}] split {'h' if (i - 1) % 2 == 0 else 'v'}")
+        elif layout == "tile" and i == 2:
+            c.append(f"[con_id={prev}] split v")      # the stack column
+        c.append(f"[con_id={ids[i]}] floating disable")
+    if layout in ("monocle", "stacked"):
+        c.append(f"[con_id={ids[0]}] layout {'tabbed' if layout == 'monocle' else 'stacking'}")
+    elif layout in ("tile", "dwindle") and len(ids) >= 2:
+        # dwm's mfact: the master is bigger than the rest even with two windows
+        c.append(f"[con_id={ids[0]}] resize set width {round(MASTER_RATIO * 100)} ppt")
+    c.append(f"[con_id={fid if fid is not None else ids[0]}] focus")
+    chain(i3, c)
+
+
+def apply(i3, ws_name, old, new):
+    ws = get_ws(i3, ws_name)
+    if ws is None:
+        return
+    if new == "float":
+        chain(i3, [f"[con_id={w.id}] floating enable" for w in tiled(ws)])
+    elif new == "manual" and old != "float":
+        pass  # keep the current arrangement, just stop managing it
+    else:
+        rebuild(i3, ws_name, new, include_floating=(old == "float"))
+
+
+def neighbour(wins, cur, d):
+    """The window next to cur in direction d, by screen geometry."""
+    r = cur.rect
+    best = None
+    for w in wins:
+        if w.id == cur.id:
+            continue
+        o = w.rect
+        if d == "left":
+            ok, dist = o.x + o.width <= r.x + 2, r.x - (o.x + o.width)
+        elif d == "right":
+            ok, dist = o.x >= r.x + r.width - 2, o.x - (r.x + r.width)
+        elif d == "up":
+            ok, dist = o.y + o.height <= r.y + 2, r.y - (o.y + o.height)
+        else:
+            ok, dist = o.y >= r.y + r.height - 2, o.y - (r.y + r.height)
+        if not ok:
+            continue
+        if d in ("left", "right"):
+            overlap = min(r.y + r.height, o.y + o.height) - max(r.y, o.y)
+        else:
+            overlap = min(r.x + r.width, o.x + o.width) - max(r.x, o.x)
+        key = (overlap <= 0, dist, -overlap)
+        if best is None or key < best[0]:
+            best = (key, w)
+    return best[1] if best else None
+
+
+def move(i3, d):
+    """Move the focused window one step in direction d, keeping the layout."""
+    if d not in ("left", "right", "up", "down"):
+        return
+    f = i3.get_tree().find_focused()
+    if f is None or f.type != "con" or f.workspace() is None:
+        cmd(i3, f"move {d}")
+        return
+    ws = f.workspace()
+    layout = layout_of(ws.name)
+    if layout in ("manual", "float"):
+        cmd(i3, f"move {d}")
+        return
+    wins = tiled(ws)
+    if f.id not in {w.id for w in wins}:
+        return
+    if layout in ("monocle", "stacked"):
+        i = [w.id for w in wins].index(f.id)
+        j = i - 1 if d in ("left", "up") else i + 1
+        other = wins[j] if 0 <= j < len(wins) else None
+    else:
+        other = neighbour(wins, f, d)
+    if other is not None:
+        cmd(i3, f"[con_id={f.id}] swap container with con_id {other.id}")
+        cmd(i3, f"[con_id={f.id}] focus")
+        order = ORDERS.get(ws.name, [])
+        if f.id in order and other.id in order:
+            a, b = order.index(f.id), order.index(other.id)
+            order[a], order[b] = order[b], order[a]
+
+
+def zoom(i3):
+    """dwm's zoom: the focused window becomes the master (the big centre in centered /
+    middle); on the master, it swaps with the next window."""
+    f = i3.get_tree().find_focused()
+    if f is None or f.type != "con" or f.workspace() is None:
+        return
+    ws = f.workspace()
+    layout = layout_of(ws.name)
+    if layout in ("manual", "float", "monocle", "stacked"):
+        wins = tiled(ws)
+        if len(wins) < 2:
+            return
+        other = wins[1] if wins[0].id == f.id else wins[0]
+        cmd(i3, f"[con_id={f.id}] swap container with con_id {other.id}")
+        cmd(i3, f"[con_id={f.id}] focus")
+        return
+    order = logical(ws, layout)
+    if len(order) < 2 or f.id not in {w.id for w in order}:
+        return
+    if order[0].id == f.id:
+        new = [order[1], order[0]] + order[2:]
+    else:
+        new = [w for w in order if w.id == f.id] + [w for w in order if w.id != f.id]
+    rebuild(i3, ws.name, layout, order=new)
+    cmd(i3, f"[con_id={f.id}] focus")
+
+
+# ---------- daemon ----------
+def daemon():
+    lockf = open(LOCK, "w")
+    try:
+        fcntl.flock(lockf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return  # already running (exec_always on reload)
+
+    i3 = i3ipc.Connection()
+
+    def on_focus(i3, e):
+        if e.container is not None and e.container.id != FOCUS[0]:
+            FOCUS[1], FOCUS[0] = FOCUS[0], e.container.id
+        prepare(i3, layout_of(focused_ws_name(i3)))
+
+    def on_new(i3, e):
+        con = i3.get_tree().find_by_id(e.container.id)
+        if con is None or con.workspace() is None:
+            return
+        ws_name = con.workspace().name
+        layout = layout_of(ws_name)
+        if con.type == "floating_con" and layout != "float":
+            return  # dialogs / popups stay floating
+        place(i3, ws_name, layout, con.id)
+
+    def on_floating(i3, e):
+        """Super+Shift+Space. Tiled again: the window becomes the main one (the big
+        centre of Centered, the master elsewhere). Floated: the rest close the gap."""
+        if time.monotonic() - LAST_CHAIN[0] < 0.6:
+            return  # our own rebuild lifting windows out and back in
+        con = i3.get_tree().find_by_id(e.container.id)
+        if con is None or con.workspace() is None:
+            return
+        ws_name = con.workspace().name
+        layout = layout_of(ws_name)
+        if layout in ("manual", "float", "monocle", "stacked"):
+            return
+        if con.type == "con":
+            wins = logical(get_ws(i3, ws_name), layout)
+            order = [con] + [w for w in wins if w.id != con.id]
+            if len(order) > 1:
+                rebuild(i3, ws_name, layout, order=order)
+                cmd(i3, f"[con_id={con.id}] focus")
+        else:
+            relayout(i3, ws_name)
+
+    def on_close(i3, e):
+        relayout(i3, focused_ws_name(i3))
+
+    def relayout(i3, ws_name):
+        """A window left the tiling (closed or floated): restore the pattern."""
+        layout = layout_of(ws_name)
+        ws = get_ws(i3, ws_name)
+        if layout == "tile":
+            if ws is not None and len(tiled(ws)) >= 2 and not tile_ok(ws):
+                rebuild(i3, ws_name, layout)  # master closed -> promote
+        elif layout in GROUPED and ws is not None and tiled(ws):
+            rebuild(i3, ws_name, layout)
+        elif layout == "dwindle" and ws is not None and len(tiled(ws)) >= 2:
+            if dwindle_ok(ws):
+                reorient(i3, ws)  # close the gap: directions alternate again
+            else:
+                rebuild(i3, ws_name, layout)
+        prepare(i3, layout)
+
+    def on_tick(i3, e):
+        if e.first:
+            return
+        if e.payload.startswith(TICK + ":"):           # key bindings
+            parts = e.payload.split(":")
+            if parts[1:2] == ["move"] and len(parts) == 3:
+                move(i3, parts[2])
+            elif parts[1:2] == ["zoom"]:
+                zoom(i3)
+            return
+        if not e.payload.startswith(TICK + " "):
+            return
+        try:
+            msg = json.loads(e.payload[len(TICK) + 1:])
+        except ValueError:
+            return
+        apply(i3, msg["ws"], msg["old"], msg["new"])
+
+    i3.on(i3ipc.Event.WINDOW_FOCUS, on_focus)
+    i3.on(i3ipc.Event.WINDOW_NEW, on_new)
+    i3.on(i3ipc.Event.WINDOW_CLOSE, on_close)
+    i3.on(i3ipc.Event.WINDOW_FLOATING, on_floating)
+    i3.on(i3ipc.Event.TICK, on_tick)
+    i3.main()
+
+
+# ---------- clients ----------
+def set_layout(name):
+    if name not in LAYOUTS:
+        sys.exit(f"unknown layout '{name}' (choose: {', '.join(ORDER)})")
+    i3 = i3ipc.Connection()
+    ws_name = focused_ws_name(i3)
+    state = load()
+    old = state.get(ws_name, DEFAULT)
+    state[ws_name] = name
+    save(state)
+    i3.send_tick(TICK + " " + json.dumps({"ws": ws_name, "old": old, "new": name}))
+
+
+def cycle(step):
+    i3 = i3ipc.Connection()
+    cur = layout_of(focused_ws_name(i3))
+    set_layout(ORDER[(ORDER.index(cur) + step) % len(ORDER)])
+
+
+def menu():
+    i3 = i3ipc.Connection()
+    cur = layout_of(focused_ws_name(i3))
+    entries = {}
+    for name in ORDER:
+        sym, desc = LAYOUTS[name]
+        entries[f"{'●' if name == cur else ' '} {sym:<4} {desc}"] = name
+    r = subprocess.run(
+        ["fuzzel", "--dmenu", "--prompt", "layout ❯ ", "--lines", str(len(ORDER)), "--width", "32"],
+        input="\n".join(entries), text=True, capture_output=True,
+    )
+    choice = r.stdout.rstrip("\n")
+    if r.returncode == 0 and choice in entries:
+        set_layout(entries[choice])
+
+
+def main():
+    args = sys.argv[1:]
+    if not args:
+        sys.exit(__doc__)
+    c = args[0]
+    if c == "daemon":
+        daemon()
+    elif c == "set" and len(args) == 2:
+        set_layout(args[1])
+    elif c == "next":
+        cycle(1)
+    elif c == "prev":
+        cycle(-1)
+    elif c == "menu":
+        menu()
+    elif c == "move" and len(args) == 2:
+        i3ipc.Connection().send_tick(f"{TICK}:move:{args[1]}")
+    elif c == "zoom":
+        i3ipc.Connection().send_tick(f"{TICK}:zoom")
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

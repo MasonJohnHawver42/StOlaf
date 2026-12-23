@@ -1,0 +1,64 @@
+# --- session ---
+# swayfx (COPR, repos.fedora/) = sway + blur/shadows/rounded corners; provides sway
+swayfx
+swaylock
+swayidle
+swaybg
+xdg-desktop-portal-wlr
+xdg-desktop-portal-gtk
+greetd
+tuigreet
+lxpolkit
+python3-i3ipc
+
+# --- bar / launcher / notifications ---
+# olafbar (widget/) is the bar + launcher; fuzzel stays as the launcher fallback (olafpoke)
+fuzzel
+mako
+
+# --- devices ("just works" tray apps) ---
+network-manager-applet
+blueman
+pavucontrol
+playerctl
+brightnessctl
+kanshi
+wdisplays
+udiskie
+system-config-printer
+
+# --- apps ---
+fastfetch
+foot
+# GNOME Files + System Monitor (task manager)
+nautilus
+gvfs
+gnome-system-monitor
+firefox
+grim
+slurp
+wl-clipboard
+# screenshot tool (Print) "Edit": mark up a capture
+swappy
+
+# --- olafdev: rebuild the desktop UI from /usr/share/olaf/src ---
+cargo
+rust
+gcc
+pkgconf-pkg-config
+wayland-devel
+libxkbcommon-devel
+
+# --- fonts ---
+rsms-inter-fonts
+jetbrains-mono-fonts
+google-noto-sans-fonts
+google-noto-emoji-fonts
+dejavu-sans-mono-fonts
+# picked in Settings > Appearance > Font: IBM Plex (clean, retro-technical), Terminus (bitmap, rice)
+ibm-plex-sans-fonts
+ibm-plex-mono-fonts
+terminus-fonts
+fira-code-fonts
+fontawesome-fonts-all
+

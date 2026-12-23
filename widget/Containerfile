@@ -1,0 +1,25 @@
+# olaf widget binaries (olafbar, olafsettings, olafctl) and their man pages, built with a stock Rust image.
+# Output is a scratch image holding only /out/*, copied into the WM layer:
+#   COPY --from=localhost/olafwidget /out/ /usr/bin/
+# glibc 2.36 (bookworm) binaries run fine on newer distros like Fedora 45.
+FROM docker.io/library/rust:1-bookworm AS deps
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      pkg-config libxkbcommon-dev libwayland-dev \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+
+FROM deps AS build
+COPY . .
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/src/target \
+    cargo build --release \
+ && mkdir -p /out/bin /out/share \
+ && cp target/release/olafbar target/release/olafsettings target/release/olafctl /out/bin/ \
+ && cp -r assets /out/share/assets \
+ && mkdir -p /out/share/man/man1 && cp man/*.1 /out/share/man/man1/ \
+ # the source itself, so the installed system can rebuild the UI (olafdev)
+ && mkdir -p /out/src \
+ && cp -r Cargo.toml Cargo.lock Containerfile assets crates man /out/src/
+
+FROM scratch
+COPY --from=build /out/ /out/

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Screenshot
+Comment=Capture a region, a window or the whole screen (Print)
+Exec=olafpoke shot
+Icon=camera-photo
+Keywords=snip;snipping tool;screenshot;screen shot;capture;grab;print screen;scrot;
+Categories=Utility;

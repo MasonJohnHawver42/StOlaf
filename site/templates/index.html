@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{# One page. Text and lists come from site.toml; pictures are filled in by site.js from
+   data-scene (shots/<theme>/<scene>.jpg) so the theme picker can swap them. #}
+{% block main %}
+  <nav>
+    <span class="logo">{{ site.title }}<span class="egg">{{ site.egg }}</span></span>
+    <a href="#themes">themes</a><a href="#layouts">layouts</a><a href="#panels">panels</a><a href="#saga">the saga</a><a href="#get">get it</a>
+  </nav>
+
+  <section class="hero">
+    <figure class="throne" id="throne">
+      <img class="frame" src="{{ site.hero.painting }}" alt="{{ site.hero.painting_alt }}" data-zoom="throne">
+      <figcaption class="cap">{{ site.hero.caption }}</figcaption>
+    </figure>
+    <div class="side-text">
+      <h1><small>{{ site.hero.kicker | safe }}</small><span class="title">{{ site.title }}</span></h1>
+      <p>{{ site.hero.text | safe }}</p>
+      <div class="btns"><a class="btn fill" href="{{ site.links.get }}">get the ISO</a><a class="btn" href="{{ site.links.source }}">source</a></div>
+    </div>
+  </section>
+
+  <div class="triptych">
+    <div class="side" style="--r:18deg"><img data-scene="desktop" alt=""></div>
+    <img data-scene="rice" alt="olaf desktop">
+    <div class="side" style="--r:-18deg"><img data-scene="launcher" alt=""></div>
+  </div>
+  <p class="cap">Theme: <span data-theme-name></span>. Click any picture to see it full size.</p>
+
+  <div class="rule" id="themes">chapter one</div>
+  <h2>{{ site.themes_section.title }}</h2>
+  <p class="lead">{{ site.themes_section.lead | safe }}</p>
+  <div class="tabs" id="tabs">{% for t in site.themes %}<button data-pick="{{ t.id }}" title="{{ t.note }}">{{ t.name }}</button>{% endfor %}</div>
+  <img class="frame" data-scene="rice" alt="">
+  <div class="thumbs" id="thumbs">{% for t in site.themes %}<figure data-pick="{{ t.id }}"><img data-scene="rice" data-theme="{{ t.id }}" alt="">{{ t.name }}</figure>{% endfor %}</div>
+
+  <div class="rule" id="layouts">chapter two</div>
+  <h2>{{ site.layouts_section.title }}</h2>
+  <p class="lead">{{ site.layouts_section.lead | safe }}</p>
+  <div class="grid" id="layoutgrid">{% for scene, name, glyph in site.layouts %}<div class="card"><img data-scene="{{ scene }}" alt="{{ name }}"><b>{{ name }}<code>{{ glyph }}</code></b></div>{% endfor %}</div>
+
+  <div class="rule" id="panels">chapter three</div>
+  <h2>{{ site.panels_section.title }}</h2>
+  <p class="lead">{{ site.panels_section.lead | safe }}</p>
+  <div id="panellist">{% for scene, title, key, text in site.panels %}<div class="panel"><img data-scene="{{ scene }}" alt="{{ title }}"><div class="txt"><h3>{{ title }}</h3><p>{{ text }}</p>{% if key %}<p><kbd>{{ key }}</kbd></p>{% endif %}</div></div>{% endfor %}</div>
+
+  <div class="rule">chapter four</div>
+  <h2>{{ site.fib.title }}</h2>
+  <div class="fib">
+    <video data-fib data-zoom="video" muted loop autoplay playsinline></video>
+    <div>
+      <h3>{{ site.fib.subtitle }}</h3>
+      <p>{{ site.fib.text }}</p>
+      <ol>{% for c in site.fib.commands %}<li><code>{{ c }}</code></li>{% endfor %}</ol>
+    </div>
+  </div>
+
+  <div class="rule" id="saga">chapter five</div>
+  <h2>{{ site.saga.title }}</h2>
+  <p class="lead">{{ site.saga.lead }}</p>
+  <div class="saga">
+    <div>
+      <figure><div class="frame battle" data-zoom="battle"><img src="{{ site.saga.painting }}" alt="">
+        <div class="cry"><q>{{ site.saga.cry }}</q><span>{{ site.saga.cry_source }}</span></div>
+        <i class="lead-line"></i></div><figcaption class="cap">{{ site.saga.caption }}</figcaption></figure>
+    </div>
+    <div>
+{% for p in site.saga.paragraphs %}      <p>{{ p }}</p>
+{% endfor %}      <div class="frame cutout" id="cutout" data-zoom="cutout" style="width:60%;margin:30px auto 0">
+        <img src="{{ site.saga.portrait }}" alt="{{ site.saga.portrait_alt }}">
+      </div>
+      <p class="cap">{{ site.saga.portrait_caption }}</p>
+    </div>
+  </div>
+
+  <div class="vinebox" id="vinebox" data-zoom="vine"><div class="vine" id="vine" aria-hidden="true"></div>
+  <p class="verse">{{ site.saga.verse }}</p></div>
+
+  <div class="rule" id="get">the end</div>
+  <h2>{{ site['get'].title }}</h2>
+  <p class="lead">{{ site['get'].text }}<br>
+    <code style="font:15px ui-monospace,monospace;color:var(--gold2)">{{ site['get'].command }}</code></p>
+  <div class="btns" style="justify-content:center"><a class="btn fill" href="{{ site.links.iso }}">download ISO</a><a class="btn" href="{{ site.links.qcow2 }}">download QCOW2</a><a class="btn" href="{{ site.links.source }}">source</a></div>
+
+{% endblock %}

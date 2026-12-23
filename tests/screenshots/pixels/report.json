@@ -1,0 +1,58 @@
+{
+ "1.0": {
+  "windows": [
+   [
+    "olafpixel2",
+    true,
+    {
+     "x": 10,
+     "y": 54,
+     "width": 1045,
+     "height": 1136
+    }
+   ],
+   [
+    "olafpixel1",
+    false,
+    {
+     "x": 1065,
+     "y": 54,
+     "width": 845,
+     "height": 1136
+    }
+   ]
+  ],
+  "size": [
+   1920,
+   1200
+  ]
+ },
+ "1.5": {
+  "windows": [
+   [
+    "olafpixel2",
+    true,
+    {
+     "x": 10,
+     "y": 54,
+     "width": 693,
+     "height": 736
+    }
+   ],
+   [
+    "olafpixel1",
+    false,
+    {
+     "x": 713,
+     "y": 54,
+     "width": 557,
+     "height": 736
+    }
+   ]
+  ],
+  "size": [
+   1920,
+   1200
+  ]
+ }
+}

@@ -1,0 +1,125 @@
+/* St. Olaf website. Built by site/build.py from site/templates + site/site.toml. */
+:root{--ink:#14110c;--ink2:#1d1810;--gold:#c9a24a;--gold2:#e7cf8a;--text:#ece4d0;--dim:#a89c82;--red:#8e2a1e}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(ellipse at 50% -10%,#2a2114 0%,var(--ink) 55%) fixed;color:var(--text);font:18px/1.6 Georgia,"Times New Roman",serif}
+a{color:var(--gold2)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+nav{display:flex;align-items:center;gap:28px;padding:22px 0;font-variant:small-caps;letter-spacing:.12em;font-size:15px}
+nav a{color:var(--dim);text-decoration:none}nav a:hover{color:var(--gold2)}
+.logo{margin-right:auto;font-size:26px;color:var(--gold2);letter-spacing:.06em;position:relative;cursor:help;font-variant:normal}
+.logo .egg{position:absolute;left:0;top:100%;white-space:nowrap;font-size:13px;letter-spacing:.2em;font-variant:small-caps;color:var(--gold);opacity:0;transform:translateY(-4px);transition:.25s}
+.logo:hover .egg{opacity:1;transform:none}
+.frame{border:3px solid #3a2d17;outline:2px solid var(--gold);outline-offset:4px;box-shadow:0 0 0 10px #241b0e,0 30px 80px rgba(0,0,0,.7);border-radius:3px;display:block;width:100%}
+.cap{font-size:13px;color:var(--dim);font-style:italic;margin-top:18px;text-align:center}
+.hero{display:grid;grid-template-columns:auto auto;justify-content:center;gap:72px;align-items:center;padding:56px 0 80px}
+.hero .side-text{width:min-content}
+.hero > figure{width:min(520px,44vw);position:relative}
+/* caption hangs below the picture so the text centers on the picture alone */
+.hero > figure figcaption{position:absolute;left:0;right:0;top:100%}
+.hero h1{white-space:nowrap;font-size:120px;line-height:.9;font-weight:normal;color:var(--gold2);letter-spacing:-.02em}
+.hero h1 small{display:block;text-align:center;font-size:20px;letter-spacing:.35em;padding-left:.35em;font-variant:small-caps;color:var(--gold);margin-bottom:18px}
+/* only "St. Olaf" sets the column width; the text and buttons fill exactly that */
+.hero .side-text p,.hero .side-text .btns{contain:inline-size}
+.hero p{font-size:22px;color:var(--text);margin-top:26px}
+.hero .btns .btn{flex:1;text-align:center;white-space:nowrap}
+.btns{margin-top:34px;display:flex;gap:14px}
+.btn{padding:12px 24px;border:1px solid var(--gold);color:var(--gold2);text-decoration:none;font-variant:small-caps;letter-spacing:.14em;font-size:16px}
+.btn.fill{background:var(--gold);color:var(--ink)}
+.rule{display:flex;align-items:center;gap:18px;color:var(--gold);margin:96px 0 40px;font-variant:small-caps;letter-spacing:.3em;font-size:15px}
+.rule:before,.rule:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+h2{font-size:48px;font-weight:normal;color:var(--gold2);text-align:center}
+.lead{text-align:center;color:var(--dim);max-width:60ch;margin:12px auto 40px}
+.triptych{display:grid;grid-template-columns:1fr 2.2fr 1fr;gap:18px;align-items:center}
+.triptych .side{transform:perspective(900px) rotateY(var(--r));opacity:.9}
+.triptych img,.triptych video{width:100%;display:block;border-radius:4px;border:2px solid var(--gold);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.tabs{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.tabs button{font:inherit;font-variant:small-caps;letter-spacing:.12em;font-size:16px;background:none;border:1px solid #4a3b20;color:var(--dim);padding:8px 18px;cursor:pointer}
+.tabs button.on{border-color:var(--gold);color:var(--ink);background:var(--gold)}
+.thumbs{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:18px}
+.thumbs figure{cursor:pointer;text-align:center;font-size:13px;color:var(--dim);font-variant:small-caps;letter-spacing:.1em}
+.thumbs img{width:100%;border:1px solid #4a3b20;display:block;margin-bottom:6px;pointer-events:none}
+.thumbs figure.on img{border-color:var(--gold);outline:1px solid var(--gold);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:26px}
+.card{background:var(--ink2);border:1px solid #3a2d17;padding:10px 10px 14px}
+.card img{width:100%;display:block}
+.card b{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;font-weight:normal;font-size:17px}
+.card code{font:15px ui-monospace,monospace;color:var(--gold)}
+.panel{display:grid;grid-template-columns:1.5fr 1fr;gap:48px;align-items:center;margin:0 0 56px}
+.panel:nth-child(even){grid-template-columns:1fr 1.5fr}.panel:nth-child(even) .txt{order:-1;text-align:right}
+.panel img{width:100%;border:1px solid #4a3b20;display:block;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.panel h3{font-size:30px;font-weight:normal;color:var(--gold2)}
+.panel h3:first-letter{color:var(--red);font-size:44px}
+kbd{font:13px ui-monospace,monospace;border:1px solid var(--gold);padding:2px 7px;border-radius:3px;color:var(--gold2)}
+.fib{display:grid;grid-template-columns:2fr 1fr;gap:40px;align-items:center}
+.fib video{width:100%;border:2px solid var(--gold)}
+.fib h3{font-size:30px;font-weight:normal;color:var(--gold2);margin-bottom:6px}
+.fib h3:first-letter{color:var(--red);font-size:44px}
+.fib ol{list-style:none;padding:0;margin-top:14px;counter-reset:n}
+.fib li{counter-increment:n;display:grid;grid-template-columns:2.2em 1fr;align-items:baseline;padding:5px 0;border-bottom:1px solid #2e2416}
+.fib li:before{content:counter(n) ".";color:var(--dim);font-size:15px}
+.fib li code{font:16px ui-monospace,monospace;color:var(--gold2)}
+.saga{display:grid;grid-template-columns:2fr 1fr;gap:48px;align-items:start}
+.saga p{margin-bottom:16px}
+.saga p:first-of-type:first-letter{float:left;font-size:76px;line-height:.85;padding:6px 10px 0 0;color:var(--red)}
+footer{margin-top:110px;padding:40px 0 60px;border-top:1px solid #3a2d17;font-size:13px;color:var(--dim)}
+.verse{text-align:center;font-style:italic;color:var(--gold);font-size:20px;max-width:52ch}
+.title{position:relative;cursor:help}
+.title .egg{position:absolute;left:4px;top:100%;margin-top:10px;white-space:nowrap;font-size:16px;letter-spacing:.25em;font-variant:small-caps;color:var(--gold);opacity:0;transform:translateY(-4px);transition:.25s}
+.title:hover .egg{opacity:1;transform:none}
+.manual{display:grid;place-items:center;aspect-ratio:16/10;border:1px dashed #6b5428;color:var(--dim);font-style:italic;font-size:15px;text-align:center;background:repeating-linear-gradient(45deg,transparent 0 12px,rgba(201,162,74,.05) 12px 24px)}
+/* Welonsky cut-out: the picture shows painting rows 40-500, the same view as intermission-olaf.html */
+.cutout{position:relative;aspect-ratio:352/460;overflow:hidden;padding:0}
+.cutout img{width:100%;display:block;margin-top:-11.36%}
+.cutout iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none}
+.cutout.play iframe{opacity:1}
+/* hero: throne-olaf.html plays over the painting's picture area (inside the 3px border) while hovered */
+.throne{position:relative}
+.throne iframe{position:absolute;left:3px;top:3px;width:calc(100% - 6px);aspect-ratio:962/838;border:0;opacity:0;pointer-events:none}
+.throne.play iframe{opacity:1}
+/* Arbo: on hover Olaf (the red figure, head at 33.6% / 20%) speaks, in the page's own type */
+.battle{position:relative;overflow:hidden;padding:0}
+.battle img{width:100%;display:block}
+.battle .cry{position:absolute;left:0;right:0;top:0;padding:18px 24px 46px 24px;background:linear-gradient(rgba(16,12,8,.9),rgba(16,12,8,.65) 60%,transparent);opacity:0;transform:translateY(-8px);transition:opacity .5s,transform .5s}
+.battle q{display:block;font-style:italic;font-size:22px;line-height:1.35;color:var(--gold2);quotes:"\201C" "\201D"}
+.battle .cry span{display:block;margin-top:6px;font-size:13px;letter-spacing:.2em;font-variant:small-caps;color:var(--gold);text-shadow:0 1px 3px #000}
+.battle .lead-line{position:absolute;left:33.6%;top:13%;width:1px;height:4%;background:var(--gold);opacity:0;transition:opacity .5s .2s}
+.battle:hover .cry{opacity:1;transform:none}.battle:hover .lead-line{opacity:.9}
+/* the vine (John 15:5): a cut-out grapevine assembled from real photos (W.carter, CC0):
+   the stem grows left to right in short pieces and leaves, tendrils and flowers unfurl as
+   the tip passes. Grows on first hover, stays until reload. Pieces: art/vine/*.webp */
+.vinebox{position:relative;max-width:980px;margin:90px auto 60px;padding:40px 0}
+.vinebox .verse{position:relative;z-index:1;margin:0 auto;text-shadow:0 1px 6px #000,0 0 16px var(--ink),0 0 28px var(--ink)}
+.vine{position:absolute;left:0;right:0;top:50%;height:0;filter:brightness(.8) saturate(.9) drop-shadow(1px 2px 2px rgba(0,0,0,.6))}
+.vine .seg{position:absolute;height:7px;margin-top:-3.5px;border-radius:4px;background:url(art/vine/stem.webp) 0 0/100% 100%;
+  transform-origin:0 50%;clip-path:inset(0 100% 0 0)}
+.vine .pc{position:absolute;background:0 0/100% 100% no-repeat;opacity:0}
+.vinebox.grown .seg{animation:stem var(--t) linear var(--d) forwards}
+.vinebox.grown .pc{animation:unfurl 1.1s cubic-bezier(.2,.9,.3,1.15) var(--d) forwards}
+@keyframes stem{to{clip-path:inset(0 0 0 0)}}
+@keyframes unfurl{from{opacity:0;transform:rotate(calc(var(--r) - 35deg)) scale(.05)}40%{opacity:1}to{opacity:1;transform:rotate(var(--r)) scale(1)}}
+/* scrollbar in the page's ink and gold, at full width so it is easy to grab
+   (Chrome and Firefox use the two standard properties; the ::-webkit rules are for Safari) */
+html{scrollbar-color:#6b5428 var(--ink);scrollbar-width:auto;transition:scrollbar-color .25s}
+/* hidden unless scrolling (and half a second after) or the mouse is near the right edge: see the script */
+html.sb-hide{scrollbar-color:transparent transparent}
+html.sb-hide::-webkit-scrollbar-thumb,html.sb-hide::-webkit-scrollbar-track{background:transparent;border-color:transparent}
+::-webkit-scrollbar{width:16px;height:16px}
+::-webkit-scrollbar-track{background:var(--ink)}
+::-webkit-scrollbar-thumb{background:#6b5428;border:3px solid var(--ink);border-radius:8px;min-height:40px}
+::-webkit-scrollbar-thumb:hover{background:var(--gold)}
+/* zoomed picture with previous / next */
+.lightbox{position:fixed;inset:0;z-index:99;display:none;place-items:center;background:rgba(0,0,0,.88);cursor:zoom-out}
+.lightbox.open{display:grid}
+.lightbox figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;cursor:default}
+.lightbox .lb-stage{display:grid;place-items:center}
+.lightbox img,.lightbox video{max-width:94vw;max-height:84vh;border-radius:10px;box-shadow:0 30px 90px #000}
+.lightbox .lb-anim{height:84vh;max-width:94vw;border:0;border-radius:6px;background:var(--ink);box-shadow:0 30px 90px #000}
+.lightbox .lb-battle{width:min(94vw,calc(84vh * 1280 / 848));cursor:default}
+.lightbox .lb-battle.show .cry{animation:cry-in .6s ease .4s both}.lightbox .lb-battle.show .lead-line{animation:line-in .5s ease .7s both}
+@keyframes cry-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes line-in{from{opacity:0}to{opacity:.9}}
+.lightbox .lb-vine{width:980px;margin:0;cursor:default}
+.lightbox figcaption{display:flex;align-items:center;gap:22px;color:#cfc6b2;font:14px/1 Georgia,serif;letter-spacing:.1em}
+.lightbox button{font:22px/1 Georgia,serif;width:52px;height:40px;cursor:pointer;color:var(--gold2,#eee);background:rgba(0,0,0,.4);border:1px solid var(--gold,#888);border-radius:4px}
+.lightbox button:hover{background:var(--gold,#888);color:var(--ink,#000)}
+img[data-scene],[data-zoom]{cursor:zoom-in}

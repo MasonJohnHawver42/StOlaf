@@ -1,0 +1,55 @@
+.TH OLAFBAR 1 "December 2026" "olaf" "User Commands"
+.SH NAME
+olafbar \- the olaf top bar, its panels, the clipboard history and the on-screen display
+.SH SYNOPSIS
+.B olafbar
+.br
+.B olafbar \-\-clip\-store
+.br
+.B olafbar \-\-version
+.SH DESCRIPTION
+.B olafbar
+draws the bar at the top of the screen and everything that opens from it:
+the launcher, Wi-Fi, Bluetooth, sound, battery, the Control Center, the layout
+picker, the workspace overview, the theme strip, the screenshot tool, the
+keyboard cheat sheet, the clipboard history and the power card. Sway starts it
+through \fBolafbarlaunch\fR, which falls back to waybar if it cannot run.
+.PP
+Panels are opened by key bindings through \fBolafpoke\fR, or with
+\fBolafctl open\fR \fIpanel\fR. Both send sway a tick
+\fBolafbar:\fR\fIcommand\fR.
+.SH OPTIONS
+.TP
+.B \-\-clip\-store
+Save the clipboard's current content to the history and exit. Run by
+\fBwl\-paste \-\-watch\fR (see \fBolafclipwatch\fR). Secrets marked by password
+managers, and copies made while the screen is locked, are never stored.
+.TP
+.BR \-h ", " \-\-help
+Show a short usage text.
+.TP
+.BR \-V ", " \-\-version
+Show the version.
+.SH KEYS
+.TP
+.B Super+Space
+Launcher.
+.TP
+.B Super+V
+Clipboard history: \(ua \(da choose, Enter copies, Del removes, Ctrl+P pins.
+.TP
+.B Super+/
+Keyboard cheat sheet.
+.TP
+.B Super+Shift+E
+Power card.
+.SH FILES
+.TP
+.I ~/.config/olaf/theme
+The theme in use; the bar restyles when it changes.
+.TP
+.I $XDG_RUNTIME_DIR/olaf/clipboard/
+Clipboard history, newest 200 entries plus pinned ones, gone after a reboot.
+.SH SEE ALSO
+.BR olafctl (1),
+.BR olafsettings (1)

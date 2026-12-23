@@ -1,0 +1,70 @@
+# olaf appearance: Retro (shipped). A battle-station console: gunmetal panels,
+# square corners, a monospace face, red alert accent, amber and CRT-green status.
+# This file plus its folder (themes/retro/: pixel icons, station wallpaper), which it
+# points at with paths relative to the assets folder.
+name = "Retro"
+
+[colors]
+mode = "dark"
+accent = "#E8201A"
+background = "#08090A"
+surface = "#101113"
+raised = "#18191C"
+control = "#2A2C30"
+line = "#C8C2B4"
+text = "#E4DED0"
+text_secondary = "#A39E92"
+text_tertiary = "#6B675F"
+on_accent = "#FFFFFF"
+success = "#3CFF6A"
+warning = "#FFB000"
+danger = "#FF2A1A"
+
+[glass]
+# solid metal, not glass
+opacity = 0.94
+blur = 0
+blur_passes = 1
+saturation = 1.0
+border = 0.22
+windows = 0.96
+windows_blur = false
+
+[shape]
+# hard edges everywhere; tight panel seams
+radius = 0.0
+gap = 6.0
+edge = 6.0
+border_width = 2.0
+bar = 0.0
+popups = 0.0
+buttons = 0.0
+sliders = 0.0
+icons = 0.0
+cards = 0.0
+bar_gap = 6.0    # space between the bar and the windows below it (default: edge)
+
+[pixels]   # how edges land on the screen at 100 %, 150 %, ...
+hairline = false             # bar, drop-down and card outlines are exactly 1 screen pixel (false: border_width, scaled)
+blur_clip = "shape"          # frost behind the bar and drop-downs: "shape" (cut to their rounded corners) | "none"
+solid_window_edges = true    # unfocused window outlines are one solid colour, the same on any wallpaper
+
+[font]
+ui = "JetBrains Mono"
+mono = "JetBrains Mono"
+size = 12.0
+
+[motion]
+duration_ms = 90
+
+[bar]
+style = "attached"
+
+[assets]
+icons = "themes/retro/icons"
+app_icons = ""
+wallpaper = "themes/retro/wallpapers/station.png"
+
+[controls]
+depth = "layered"   # layered (grooves + raised controls) | flat (the look before)
+groove = 1.0        # groove depth: 0 barely, 1 default, 1.5 very deep

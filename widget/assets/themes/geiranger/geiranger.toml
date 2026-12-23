@@ -1,0 +1,68 @@
+# olaf appearance: Geiranger (shipped), made for the Geirangerfjord wallpaper. Pick it in Settings > Appearance.
+# Built in (read-only): Settings > Appearance > Edit makes your own copy in
+# ~/.config/olaf/themes/, which replaces this one. Delete the copy to go back.
+name = "Geiranger"
+
+[colors]
+mode = "light"
+accent = "#1F8F84"
+background = "#ECEDF0"
+surface = "#F6FAF9"
+raised = "#EDEEF2"
+control = "#DCDEE4"
+line = "#000000"
+text = "#18191E"
+text_secondary = "#585C66"
+text_tertiary = "#8A8E96"
+on_accent = "#FFFFFF"
+success = "#58C480"
+warning = "#F0B648"
+danger = "#EC6060"
+
+[glass]
+opacity = 0.58      # see-through frosted glass: the wallpaper's colour comes through
+blur = 26           # a little more frost than Dark, so dark text stays easy to read on it
+blur_passes = 3
+saturation = 1.8    # richer colour through the glass (milky grey otherwise)
+border = 0.10
+windows = 0.72      # Settings + terminals: see-through by default (0.5–1.0)
+windows_blur = true
+clear = 0.28        # on light wallpapers (Geirangerfjord...): bar + drop-downs are light frost, no outline
+
+[shape]
+radius = 12.0
+gap = 10.0
+edge = 10.0
+border_width = 2.0
+bar_gap = 10.0   # space between the bar and the windows below it (default: edge)
+
+[edges]   # outline colour ("#RRGGBB" or "accent") and opacity (0 = none, 1 = solid); width = shape.border_width (windows) / [pixels] (the rest)
+windows = { color = "#000000", opacity = 0.0 }    # unfocused windows: no outline (a dark edge looks wrong on light apps)
+focused = { color = "accent",  opacity = 1.0 }    # the focused window
+bar     = { color = "#000000", opacity = 0.0 }    # the bar island: no outline (a dark edge looks wrong on light glass) (an attached bar has no outline)
+popups  = { color = "#000000", opacity = 0.0 }    # no outline: drop-downs, OSD, cheat sheet, power confirmation
+
+[pixels]   # how edges land on the screen at 100 %, 150 %, ...
+hairline = true              # bar, drop-down and card outlines are exactly 1 screen pixel (false: border_width, scaled)
+blur_clip = "shape"          # frost behind the bar and drop-downs: "shape" (cut to their rounded corners) | "none"
+solid_window_edges = true    # unfocused window outlines are one solid colour, the same on any wallpaper
+
+[font]
+ui = "Inter"
+mono = "JetBrains Mono"
+size = 13.0
+
+[motion]
+duration_ms = 180
+
+[bar]
+style = "island"
+
+[assets]
+icons = ""
+app_icons = ""
+wallpaper = "/usr/share/backgrounds/olaf/geiranger.jpg"
+
+[controls]
+depth = "layered"   # layered (grooves + raised controls) | flat (the look before)
+groove = 1.0        # groove depth: 0 barely, 1 default, 1.5 very deep

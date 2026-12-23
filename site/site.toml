@@ -1,0 +1,113 @@
+# The St. Olaf website: every word and list on the page lives here.
+# `make site` renders site/templates with this file into build/site/ and zips it
+# (build/site.zip, ready to upload to Cloudflare Pages). Text may contain HTML.
+
+title = "St. Olaf"
+egg = "St. Olaf's Linux, Atomic Fedora"          # shown when the logo is hovered
+
+# where the pictures come from (relative to the repo): <theme>/<scene>.png from scripts/promo.py,
+# turned into 1440 px JPEGs (shots/<theme>/<scene>.jpg) with the localhost/olafffmpeg container
+shots_dir = "plan/proposals/branding/art/shots-1920"
+shot_width = 1440
+# the Fibonacci videos: fib-<theme>.mp4
+videos_dir = "plan/proposals/branding/art/videos"
+default_theme = "nidaros"
+
+footer = "Paintings: Nidaros altar frontal (c. 1300), Arbo (1859), Welonsky (1893). Vine photos: W.carter, CC0. Full credits in CREDITS. Screenshots: olaf in a test VM. Not affiliated with any church, college or brewery."
+
+# the theme buttons and thumbnails, in order: id (the shots/ folder), name, tooltip
+themes = [
+  { id = "dark", name = "Dark", note = "the default: soft dark glass" },
+  { id = "light", name = "Light", note = "see-through, for bright wallpapers" },
+  { id = "retro", name = "Retro", note = "square corners, no blur, no fuss" },
+  { id = "teton", name = "Teton", note = "tuned for the mountain" },
+  { id = "nidaros", name = "Nidaros", note = "clear frost over the cathedral" },
+  { id = "waterton", name = "Waterton", note = "lake blue" },
+  { id = "geiranger", name = "Geiranger", note = "fjord green" },
+]
+
+# the layout cards: scene (picture), name, glyph
+layouts = [
+  ["layout-tile", "Master / stack", "[]="],
+  ["layout-bstack", "Bottom stack", "TTT"],
+  ["layout-dwindle", "Fibonacci", '[\]'],
+  ["layout-centered", "Centered", "|M|"],
+  ["layout-middle", "Middle", "=M="],
+  ["layout-grid", "Grid", "###"],
+  ["layout-columns", "Columns", "|||"],
+  ["layout-rows", "Rows", "==="],
+  ["layout-monocle", "Monocle", "[M]"],
+  ["layout-stacked", "Stacked", "[S]"],
+  ["layout-float", "Floating", "><>"],
+  ["desktop", "Manual", "[+]"],                  # plain sway: no picture of its own yet
+]
+
+# the panels: scene (picture), title, shortcut ("" for none), one line
+panels = [
+  ["launcher", "Launcher", "Super Space", "Apps, settings, layouts and power, one search away."],
+  ["control", "Control Center", "", "Wi-Fi, Bluetooth, sound, brightness, power profile."],
+  ["clipboard", "Clipboard", "Super V", "History with pictures. Pick one and paste."],
+  ["overview", "Overview", "Super O", "Every workspace at once."],
+  ["themes", "Themes", "", "One file per theme. Switch with a click."],
+  ["keys", "Cheat sheet", "Super /", "Every shortcut on one card."],
+  ["layout", "Layout picker", 'Super \', "Twelve ways to tile, with previews."],
+  ["sound", "Sound", "", "Volume and output, sized to what you have."],
+  ["wifi", "Wi-Fi", "", "Networks, signal, and a password box when needed."],
+  ["settings", "Settings", "Super ,", "A real app that tiles like any other."],
+]
+
+# links (placeholders until hosting is decided)
+[links]
+iso = "#download"
+qcow2 = "#qcow2"
+source = "#source"
+get = "#get"                                      # the hero's "get the ISO" jumps to Try it
+
+[hero]
+kicker = "a desktop for saints<br>and kings"
+text = "My Fedora desktop: tiling windows, a glass bar, and a Saint and King with an axe watching over it."
+painting = "art/saint-olaf.jpg"
+painting_alt = "St. Olaf, Nidaros altar frontal"
+caption = "St. Olaf, altar frontal, Nidaros Cathedral, c. 1300"
+
+[themes_section]
+title = "Seven Themes"
+lead = "Themes are yours to change: colors, glass, blur and corners all live in one TOML file. Seven examples come with it, four of them tuned to the wallpaper they ship with."
+
+[layouts_section]
+title = "Twelve Layouts"
+lead = 'Windows tile themselves. Pick how with <kbd>Super \</kbd>, or let each workspace remember its own.'
+
+[panels_section]
+title = "Ten Panels"
+lead = "Launcher, Control Center, clipboard, overview, themes, shortcuts, layouts, sound, Wi-Fi and Settings. Each one is a click on the bar or a single shortcut away."
+
+[fib]
+title = "Watch it Tile"
+subtitle = "Fibonacci"
+text = "Five terminals. Each new window takes the big slot and the rest spiral away. Then one command in each:"
+commands = ["fastfetch", "htop", "ip -c -br a", "uptime -p", "cal"]
+
+[saga]
+title = "The Saga of St. Olaf"
+lead = "Why name a desktop after an eleventh-century Norwegian king?"
+painting = "art/stiklestad-arbo.jpg"
+caption = "Peter Nicolai Arbo, The fall of St. Olaf at Stiklestad (1859)"
+cry = "Forward, forward, Christian men! Cross men! King's men!"
+cry_source = "St. Olaf at Stiklestad, 1030, as told in the Heimskringla"
+paragraphs = [
+  "Olaf Haraldsson came home from viking raids, became king of Norway, and spent the rest of his life trying to bring order to a kingdom that did not want any.",
+  "He fell at Stiklestad in 1030. A year later they opened his coffin, found his hair and nails still growing, and made him a Saint.",
+  "A thousand years on, he keeps watch over a stack of windows that also refuse to stay where you put them.",
+]
+portrait = "art/saint-olaf-welonsky.jpg"
+portrait_alt = "St. Olaf, Pius Welonsky (1893)"
+portrait_caption = "Pius Welonsky, St. Olaf (1893)"
+
+verse = '"I am the vine, you are the branches. Whoever remains in me and I in him will bear much fruit, because without me you can do nothing." John 15:5'
+
+[get]
+title = "Try it"
+text = "Burn the ISO to a USB stick, boot, install. Or boot the QCOW2 disk image in a virtual machine. Or rebase an existing Fedora Atomic install:"
+command = "sudo bootc switch docker.io/mjh0x333/olafcitrissurfer:latest"
+

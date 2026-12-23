@@ -1,0 +1,2 @@
+# Quiet boot for the graphical greeter (applied by bootc on install/upgrade).
+kargs = ["quiet", "loglevel=3"]

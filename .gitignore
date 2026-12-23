@@ -1,0 +1,12 @@
+/build/
+__pycache__/
+/plan/
+# working notes, plans and decisions (was the README)
+/PLAN.md
+# test-only helpers (recorded clips of the VM for plan/), not used to build anything
+/scripts/vm-clip.py
+/scripts/clip/
+/scripts/clips/
+/.claude
+# design proposals for the widget (theme v2 sketch): not part of the build
+/widget/proposals/

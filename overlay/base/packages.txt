@@ -1,0 +1,77 @@
+# --- networking ---
+NetworkManager
+NetworkManager-wifi
+NetworkManager-bluetooth
+NetworkManager-tui
+wpa_supplicant
+firewalld
+avahi
+nss-mdns
+
+# --- firmware (listed explicitly; laptop wifi/audio need these) ---
+linux-firmware
+alsa-sof-firmware
+intel-audio-firmware
+cirrus-audio-firmware
+iwlwifi-mvm-firmware
+mt7xxx-firmware
+realtek-firmware
+atheros-firmware
+brcmfmac-firmware
+amd-ucode-firmware
+fwupd
+
+# --- bluetooth / audio ---
+bluez
+pipewire
+pipewire-pulseaudio
+pipewire-alsa
+pipewire-utils
+wireplumber
+alsa-utils
+
+# --- power / system ---
+tuned
+tuned-ppd
+udisks2
+polkit
+zram-generator-defaults
+cups
+flatpak
+xdg-user-dirs
+glibc-langpack-en
+
+# --- cli basics ---
+bash-completion
+vim-enhanced
+git
+curl
+wget
+htop
+tmux
+man-db
+rsync
+unzip
+tar
+
+# --- hardware inspection ---
+pciutils
+usbutils
+
+# --- virtualization: libvirt + virsh (KVM/QEMU) ---
+libvirt
+libvirt-client
+libvirt-daemon-kvm
+qemu-kvm
+virt-install
+
+# --- containers: rootless podman ---
+# rootless needs subuid/subgid ranges (useradd adds them) + passt networking
+podman
+passt
+fuse-overlayfs
+shadow-utils-subid
+
+# --- running as a VM guest (idle on real hardware: they need a VM channel) ---
+qemu-guest-agent
+spice-vdagent

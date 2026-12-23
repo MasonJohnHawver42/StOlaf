@@ -1,0 +1,3 @@
+# never copy Python caches (they hold the build PC's paths) into the image
+**/__pycache__
+**/*.pyc

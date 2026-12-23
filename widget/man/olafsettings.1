@@ -1,0 +1,36 @@
+.TH OLAFSETTINGS 1 "December 2026" "olaf" "User Commands"
+.SH NAME
+olafsettings \- the olaf Settings app
+.SH SYNOPSIS
+.B olafsettings
+.RB [ \-\-page
+.IR page ]
+.br
+.B olafsettings \-\-apply\-file
+.I file
+.br
+.B olafsettings \-\-apply\-theme
+.SH DESCRIPTION
+.B olafsettings
+is a normal window, so sway tiles it like any app. Only one runs: a second
+call hands its page to the open window and brings it forward.
+.SH OPTIONS
+.TP
+.BI \-\-page " page"
+Open on a page: layouts, wifi, bluetooth, sound, power, display, appearance or guide.
+.TP
+.BI \-\-apply\-file " file"
+Use a theme file. A file outside your themes folder is copied into it first.
+Sway's window colours and the bar follow at once.
+.TP
+.B \-\-apply\-theme
+Write sway's colours from the theme in use (run at login).
+.TP
+.BR \-h ", " \-\-help
+Show a short usage text.
+.TP
+.BR \-V ", " \-\-version
+Show the version.
+.SH SEE ALSO
+.BR olafctl (1),
+.BR olafbar (1)

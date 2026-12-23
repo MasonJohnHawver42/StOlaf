@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+Comment=Wi-Fi, Bluetooth, sound, display, appearance and layouts
+Exec=olafsettings
+Icon=preferences-system
+Keywords=preferences;control;wifi;bluetooth;sound;display;appearance;theme;
+Categories=Settings;

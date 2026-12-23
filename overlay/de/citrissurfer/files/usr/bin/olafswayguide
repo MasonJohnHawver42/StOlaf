@@ -1,0 +1,8 @@
+#!/bin/sh
+# Toggle the floating sway quick-guide window (bar "?" button / Super+/).
+if swaymsg -t get_tree | grep -q '"app_id": "olafguide"'; then
+  exec swaymsg -q '[app_id="olafguide"] kill'
+fi
+guide="$HOME/.config/sway/guide.txt"
+[ -r "$guide" ] || guide=/etc/sway/guide.txt
+exec foot --app-id=olafguide --title="Sway quick guide" less -R -~ -P'q to close  ·  / to search' "$guide"

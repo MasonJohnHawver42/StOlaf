@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>olaf · Intermission: St. Olaf has a citrissurfer</title>
+<style>
+:root{--paper:#efe6cf;--ink:#1b1712;--red:#b8321f}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:18px/1.5 Georgia,serif;
+  background-image:radial-gradient(rgba(120,90,40,.10) 1px,transparent 1.4px);background-size:7px 7px}
+.wrap{max-width:900px;margin:0 auto;padding:24px 20px 40px}
+.shout{font-family:Impact,"Arial Black","DejaVu Sans Condensed",sans-serif;font-weight:900;text-transform:uppercase;line-height:.92}
+h1{font-size:clamp(30px,7vw,54px);margin:0 0 14px} h1 span{color:var(--red)}
+/* stage: a 352x612 painting frame, showing rows 40-500 (head to axe blade) */
+.stage{position:relative;width:min(100%,600px);aspect-ratio:346/454;overflow:hidden;border:3px solid var(--ink);
+  box-shadow:8px 8px 0 var(--ink);background:#6b5a45}
+.frame{position:absolute;left:0;top:0;width:352px;height:612px;transform-origin:0 0}
+.fig{position:absolute;inset:0;animation:boil 8s steps(1,end) infinite}
+.pc{position:absolute;left:0;top:0;width:352px;height:612px}
+.pc img,.base,.patch{position:absolute;left:0;top:0;width:352px;height:612px;display:block}
+/* hard shadow on every loose piece (filter sits on a wrapper so it follows the clip) */
+.sh{position:absolute;inset:0;filter:drop-shadow(1.6px 2.2px 0 rgba(20,12,4,.45))}
+.dark{position:absolute;inset:0;background:linear-gradient(160deg,#4a3b30,#2c221c 60%,#4b3a2c)}
+.neck{background:#7a3a22}
+#up{animation:up 8s steps(1,end) infinite}
+#fo{animation:fo 8s steps(1,end) infinite}
+#wr{animation:can 8s steps(1,end) infinite}
+#hd{animation:hd 8s steps(1,end) infinite}
+#axe{animation:axe 8s steps(1,end) infinite}
+.grip{position:absolute;left:119px;top:262px;width:38px;height:4px;transform-origin:0 50%;transform:rotate(71.6deg);background:linear-gradient(#d8b27a,#9a7446)}
+/* the can: product photo (600x600, can body at x 153-447, y 18-592), cut out of its white ground */
+.can{position:absolute;left:125px;top:241px;width:22px;height:43px;background:url(art/big-grove-citrus-surfer-can.jpg) no-repeat;
+  background-size:44.9px 44.9px;background-position:-11.45px -1.35px;
+  clip-path:polygon(10% 0,90% 0,93% 3%,100% 9%,100% 91%,95% 96%,88% 100%,12% 100%,5% 96%,0 91%,0 9%,7% 3%)}
+#fly{position:absolute;left:0;top:0;width:22px;height:43px;transform-origin:11px 21px;animation:fly 8s steps(1,end) infinite;--tx:8px;--ty:470px}
+#fly .can,.pile .can{left:0;top:0;transform:scale(1.2,.4);transform-origin:0 100%}
+.pile{position:absolute;inset:0}
+.pile .can{position:absolute}
+.pile i{position:absolute;width:22px;height:43px;transform-origin:11px 43px}
+#wr{transform-origin:136px 280px}
+.word{position:absolute;z-index:5;font-family:Impact,"Arial Black","DejaVu Sans Condensed",sans-serif;font-weight:900;
+  text-transform:uppercase;color:var(--red);-webkit-text-stroke:.5px var(--ink);opacity:0;white-space:nowrap}
+.bub{background:#fff;border:1.5px solid var(--ink);border-radius:14px;padding:2px 8px;color:var(--ink);font:italic 700 13px Georgia,serif;text-transform:none;-webkit-text-stroke:0}
+#pop{left:206px;top:70px;font-size:26px;animation:pop 8s steps(1,end) infinite}
+#crk{left:40px;top:205px;font-size:16px;animation:crk 8s steps(1,end) infinite}
+#clang{left:150px;top:440px;font-size:26px;animation:clang 8s steps(1,end) infinite}
+#ahh{left:214px;top:84px;animation:ahh 8s steps(1,end) infinite;transform-origin:0 100%}
+.cap{margin-top:18px;font-size:14px;font-style:italic;max-width:70ch}
+body.bare{background:transparent} body.bare .wrap{padding:0;max-width:none} body.bare h1,body.bare .cap{display:none} body.bare .stage{border:0;box-shadow:none;width:100%}
+@media (prefers-reduced-motion:reduce){.fig *,.word{animation-play-state:paused!important}}
+@keyframes up{0.000%{transform:rotate(0deg) rotate(114.18deg) scaleX(1) rotate(-114.18deg)}10.000%{transform:rotate(6deg) rotate(114.18deg) scaleX(1) rotate(-114.18deg)}27.500%{transform:rotate(16.32deg) rotate(114.18deg) scaleX(0.9) rotate(-114.18deg)}30.625%{transform:rotate(-40.29deg) rotate(114.18deg) scaleX(0.75) rotate(-114.18deg)}33.750%{transform:rotate(-113.67deg) rotate(114.18deg) scaleX(0.65) rotate(-114.18deg)}36.875%{transform:rotate(-143.28deg) rotate(114.18deg) scaleX(0.6) rotate(-114.18deg)}40.000%{transform:rotate(-149.32deg) rotate(114.18deg) scaleX(0.6) rotate(-114.18deg)}43.125%{transform:rotate(-143.28deg) rotate(114.18deg) scaleX(0.6) rotate(-114.18deg)}46.250%{transform:rotate(-149.32deg) rotate(114.18deg) scaleX(0.6) rotate(-114.18deg)}49.375%{transform:rotate(-143.28deg) rotate(114.18deg) scaleX(0.6) rotate(-114.18deg)}52.500%{transform:rotate(-149.32deg) rotate(114.18deg) scaleX(0.6) rotate(-114.18deg)}55.625%{transform:rotate(-143.28deg) rotate(114.18deg) scaleX(0.6) rotate(-114.18deg)}58.750%{transform:rotate(-149.32deg) rotate(114.18deg) scaleX(0.6) rotate(-114.18deg)}61.875%{transform:rotate(-143.28deg) rotate(114.18deg) scaleX(0.6) rotate(-114.18deg)}65.000%{transform:rotate(-113.67deg) rotate(114.18deg) scaleX(0.65) rotate(-114.18deg)}67.500%{transform:rotate(-40.29deg) rotate(114.18deg) scaleX(0.75) rotate(-114.18deg)}70.000%{transform:rotate(16.32deg) rotate(114.18deg) scaleX(0.9) rotate(-114.18deg)}72.500%{transform:rotate(6deg) rotate(114.18deg) scaleX(1) rotate(-114.18deg)}75.000%{transform:rotate(18deg) rotate(114.18deg) scaleX(1) rotate(-114.18deg)}91.250%{transform:rotate(6deg) rotate(114.18deg) scaleX(1) rotate(-114.18deg)}96.875%{transform:rotate(0deg) rotate(114.18deg) scaleX(1) rotate(-114.18deg)}100.000%{transform:rotate(0deg) rotate(114.18deg) scaleX(1) rotate(-114.18deg)}}
+@keyframes fo{0.000%{transform:translate(0.00px,0.00px) rotate(0deg)}10.000%{transform:translate(-5.00px,-2.57px) rotate(-10deg)}27.500%{transform:translate(-9.39px,-12.24px) rotate(-68.35deg)}30.625%{transform:translate(33.18px,-10.30px) rotate(-143.58deg)}33.750%{transform:translate(56.91px,-48.69px) rotate(-195.9deg)}36.875%{transform:translate(50.16px,-64.67px) rotate(-197.74deg)}40.000%{transform:translate(48.35px,-67.55px) rotate(-193.66deg)}43.125%{transform:translate(50.16px,-64.67px) rotate(-197.74deg)}46.250%{transform:translate(48.35px,-67.55px) rotate(-193.66deg)}49.375%{transform:translate(50.16px,-64.67px) rotate(-197.74deg)}52.500%{transform:translate(48.35px,-67.55px) rotate(-193.66deg)}55.625%{transform:translate(50.16px,-64.67px) rotate(-197.74deg)}58.750%{transform:translate(48.35px,-67.55px) rotate(-193.66deg)}61.875%{transform:translate(50.16px,-64.67px) rotate(-197.74deg)}65.000%{transform:translate(56.91px,-48.69px) rotate(-195.9deg)}67.500%{transform:translate(33.18px,-10.30px) rotate(-143.58deg)}70.000%{transform:translate(-9.39px,-12.24px) rotate(-68.35deg)}72.500%{transform:translate(-5.00px,-2.57px) rotate(-10deg)}75.000%{transform:translate(-14.07px,-9.20px) rotate(-22deg)}91.250%{transform:translate(-5.00px,-2.57px) rotate(-10deg)}96.875%{transform:translate(0.00px,0.00px) rotate(0deg)}100.000%{transform:translate(0.00px,0.00px) rotate(0deg)}}
+@keyframes hd{0.000%{transform:rotate(0deg)}10.000%{transform:rotate(0deg)}27.500%{transform:rotate(-3deg)}30.625%{transform:rotate(-7deg)}33.750%{transform:rotate(-12deg)}36.875%{transform:rotate(-15deg)}40.000%{transform:rotate(-19deg)}43.125%{transform:rotate(-15deg)}46.250%{transform:rotate(-19deg)}49.375%{transform:rotate(-15deg)}52.500%{transform:rotate(-19deg)}55.625%{transform:rotate(-15deg)}58.750%{transform:rotate(-19deg)}61.875%{transform:rotate(-15deg)}65.000%{transform:rotate(-12deg)}67.500%{transform:rotate(-7deg)}70.000%{transform:rotate(-3deg)}72.500%{transform:rotate(0deg)}75.000%{transform:rotate(9deg)}91.250%{transform:rotate(0deg)}96.875%{transform:rotate(0deg)}100.000%{transform:rotate(0deg)}}
+@keyframes can{0.000%{transform:translate(0,-330px);opacity:0}6.250%{transform:translate(0,-300px);opacity:1}8.125%{transform:translate(0,-225px);opacity:1}10.000%{transform:translate(0,-150px);opacity:1}11.875%{transform:translate(0,-80px);opacity:1}13.750%{transform:translate(0,-25px);opacity:1}15.000%{transform:translate(0,2px) scale(1.1,.88);opacity:1}16.250%{transform:translate(0,-5px);opacity:1}17.500%{transform:none;opacity:1}27.500%{transform:rotate(78.35deg);opacity:1}30.625%{transform:rotate(178.58deg);opacity:1}33.750%{transform:rotate(260.9deg);opacity:1}36.875%{transform:rotate(287.74deg);opacity:1}40.000%{transform:rotate(295.66deg);opacity:1}43.125%{transform:rotate(287.74deg);opacity:1}46.250%{transform:rotate(295.66deg);opacity:1}49.375%{transform:rotate(287.74deg);opacity:1}52.500%{transform:rotate(295.66deg);opacity:1}55.625%{transform:rotate(287.74deg);opacity:1}58.750%{transform:rotate(295.66deg);opacity:1}61.875%{transform:rotate(287.74deg);opacity:1}65.000%{transform:rotate(260.9deg);opacity:1}67.500%{transform:rotate(178.58deg);opacity:1}70.000%{transform:rotate(78.35deg);opacity:1}72.500%{transform:rotate(0deg);opacity:1}75.000%{transform:rotate(6deg);opacity:1}81.250%{transform:scale(1.15,.6);opacity:1}82.750%{transform:scale(1.25,.45);opacity:1}87.500%{transform:scale(1.25,.45);opacity:0}100.000%{transform:translate(0,-330px);opacity:0}}
+@keyframes fly{0.000%{transform:translate(125px,258px);opacity:0}87.500%{transform:translate(calc(125px + (var(--tx) - 125px) * 0),calc(258px + (var(--ty) - 258px) * 0 - 0px)) rotate(0deg);opacity:1}88.750%{transform:translate(calc(125px + (var(--tx) - 125px) * 0.3),calc(258px + (var(--ty) - 258px) * 0.3 - 45px)) rotate(-140deg);opacity:1}90.000%{transform:translate(calc(125px + (var(--tx) - 125px) * 0.6),calc(258px + (var(--ty) - 258px) * 0.6 - 55px)) rotate(-250deg);opacity:1}91.250%{transform:translate(calc(125px + (var(--tx) - 125px) * 0.85),calc(258px + (var(--ty) - 258px) * 0.85 - 30px)) rotate(-330deg);opacity:1}92.250%{transform:translate(calc(125px + (var(--tx) - 125px) * 1),calc(258px + (var(--ty) - 258px) * 1 - 0px)) rotate(-360deg);opacity:1}93.000%{transform:translate(calc(125px + (var(--tx) - 125px) * 1),calc(258px + (var(--ty) - 258px) * 1 - 3px)) rotate(-355deg);opacity:1}93.750%{transform:translate(calc(125px + (var(--tx) - 125px) * 1),calc(258px + (var(--ty) - 258px) * 1 - 0px)) rotate(-360deg);opacity:1}99.875%{transform:translate(calc(125px + (var(--tx) - 125px) * 1),calc(258px + (var(--ty) - 258px) * 1 - 0px)) rotate(-360deg);opacity:1}100.000%{transform:translate(125px,258px);opacity:0}}
+@keyframes axe{0.000%{transform:rotate(0deg)}11.250%{transform:rotate(3deg)}12.750%{transform:rotate(12deg)}14.250%{transform:rotate(28deg)}15.750%{transform:rotate(48deg)}17.250%{transform:rotate(66deg)}18.250%{transform:rotate(60deg)}19.250%{transform:rotate(66deg)}91.250%{transform:rotate(48deg)}92.750%{transform:rotate(30deg)}94.250%{transform:rotate(12deg)}95.750%{transform:rotate(-3deg)}96.875%{transform:rotate(0deg)}100.000%{transform:rotate(0deg)}}
+@keyframes ahh{0.000%{opacity:0;transform:scale(.6)}75.000%{opacity:1;transform:scale(1)}76.500%{opacity:1;transform:scale(1.12) rotate(-4deg)}80.625%{opacity:0;transform:scale(.6)}80.625%{opacity:1;transform:scale(1) rotate(3deg)}87.500%{opacity:0}100.000%{opacity:0;transform:scale(.6)}}
+@keyframes pop{0.000%{opacity:0;transform:scale(.6)}5.625%{opacity:1;transform:scale(1)}7.125%{opacity:1;transform:scale(1.12) rotate(-4deg)}10.625%{opacity:0;transform:scale(.6)}100.000%{opacity:0;transform:scale(.6)}}
+@keyframes clang{0.000%{opacity:0;transform:scale(.6)}17.250%{opacity:1;transform:scale(1)}18.750%{opacity:1;transform:scale(1.12) rotate(-4deg)}23.750%{opacity:0;transform:scale(.6)}100.000%{opacity:0;transform:scale(.6)}}
+@keyframes crk{0.000%{opacity:0;transform:scale(.6)}81.250%{opacity:1;transform:scale(1)}82.750%{opacity:1;transform:scale(1.12) rotate(-4deg)}86.250%{opacity:0;transform:scale(.6)}100.000%{opacity:0;transform:scale(.6)}}
+@keyframes boil{0.000%{transform:translate(0px,0px)}3.125%{transform:translate(0.4px,-0.3px)}6.250%{transform:translate(-0.3px,0.2px)}9.375%{transform:translate(0.2px,0.4px)}12.500%{transform:translate(0px,0px)}15.625%{transform:translate(0.4px,-0.3px)}18.750%{transform:translate(-0.3px,0.2px)}21.875%{transform:translate(0.2px,0.4px)}25.000%{transform:translate(0px,0px)}28.125%{transform:translate(0.4px,-0.3px)}31.250%{transform:translate(-0.3px,0.2px)}34.375%{transform:translate(0.2px,0.4px)}37.500%{transform:translate(0px,0px)}40.625%{transform:translate(0.4px,-0.3px)}43.750%{transform:translate(-0.3px,0.2px)}46.875%{transform:translate(0.2px,0.4px)}50.000%{transform:translate(0px,0px)}53.125%{transform:translate(0.4px,-0.3px)}56.250%{transform:translate(-0.3px,0.2px)}59.375%{transform:translate(0.2px,0.4px)}62.500%{transform:translate(0px,0px)}65.625%{transform:translate(0.4px,-0.3px)}68.750%{transform:translate(-0.3px,0.2px)}71.875%{transform:translate(0.2px,0.4px)}75.000%{transform:translate(0px,0px)}78.125%{transform:translate(0.4px,-0.3px)}81.250%{transform:translate(-0.3px,0.2px)}84.375%{transform:translate(0.2px,0.4px)}87.500%{transform:translate(0px,0px)}90.625%{transform:translate(0.4px,-0.3px)}93.750%{transform:translate(-0.3px,0.2px)}96.875%{transform:translate(0.2px,0.4px)}100.000%{transform:translate(0px,0px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage" id="stage" role="img" aria-label="Paper cut-out of Welonsky's St. Olaf: a Big Grove Citrus Surfer can drops from the sky; he lets his axe fall with a clang, catches the can in his right hand, raises it and drinks in four gulps while still holding his orb, sighs, crushes the can, tosses it onto a growing stack and picks the axe back up.">
+    <div class="frame" id="frame">
+      <div class="fig">
+        <img class="base" src="art/saint-olaf-welonsky.jpg" alt="">
+        <img class="patch" src="art/saint-olaf-welonsky.jpg" alt="" style="left:-66px;top:0px;clip-path:polygon(221px 106px,226px 102px,232px 94px,238px 90px,244px 95px,249px 91px,255px 95px,258px 88px,264px 88px,265px 96px,269px 95px,269px 108px,266px 116px,267px 124px,270px 130px,270px 139px,268px 146px,264px 151px,257px 155px,249px 155px,242px 152px,235px 151px,228px 149px,223px 145px,220px 136px,222px 123px,225px 114px)"><img class="patch" src="art/saint-olaf-welonsky.jpg" alt="" style="left:30px;top:0px;clip-path:polygon(49px 202px,55px 202px,65px 215px,75px 231px,83px 245px,90px 257px,93px 266px,87px 267px,79px 258px,69px 246px,59px 230px,52px 215px)"><img class="patch" src="art/saint-olaf-welonsky.jpg" alt="" style="left:8px;top:0px;clip-path:polygon(118px 296px,111px 320px,105px 340px,100px 360px,96px 380px,90px 390px,78px 400px,98px 420px,99px 400px,102px 380px,107px 360px,112px 340px,119px 320px,126px 297px)"><img class="patch" src="art/saint-olaf-welonsky.jpg" alt="" style="left:42px;top:0px;clip-path:polygon(62px 380px,56px 390px,44px 400px,34px 415px,27px 432px,23px 450px,22px 470px,24px 492px,30px 510px,40px 522px,50px 520px,54px 505px,56px 492px,62px 480px,64px 466px,64px 440px,64px 420px)"><img class="patch" src="art/saint-olaf-welonsky.jpg" alt="" style="left:75px;top:15px;clip-path:polygon(19px 167px,29px 155px,45px 147px,65px 143px,77px 147px,83px 157px,81px 177px,71px 195px,63px 211px,57px 219px,41px 223px,25px 217px,17px 203px,15px 185px)"><img class="patch" src="art/saint-olaf-welonsky.jpg" alt="" style="left:-40px;top:-6px;clip-path:polygon(148px 238px,164px 234px,172px 242px,174px 256px,176px 264px,186px 270px,192px 280px,196px 294px,190px 304px,180px 308px,170px 304px,164px 292px,160px 278px,156px 268px,152px 256px,146px 246px)"><div class="dark neck" style="clip-path:polygon(176px 146px,200px 141px,204px 147px,199px 154px,188px 157px,176px 155px)"></div>
+        <div class="pile" id="pile"></div>
+        <div class="pc" id="axe" style="transform-origin:86px 515px"><span class="sh"><img src="art/saint-olaf-welonsky.jpg" alt="" style="clip-path:polygon(79px 202px,85px 202px,95px 215px,105px 231px,113px 245px,120px 257px,123px 266px,117px 267px,109px 258px,99px 246px,89px 230px,82px 215px)"><img src="art/saint-olaf-welonsky.jpg" alt="" style="clip-path:polygon(126px 296px,119px 320px,113px 340px,108px 360px,104px 380px,98px 390px,86px 400px,76px 415px,69px 432px,65px 450px,64px 470px,66px 492px,72px 510px,82px 522px,92px 520px,96px 505px,98px 492px,104px 480px,106px 466px,106px 440px,106px 420px,107px 400px,110px 380px,115px 360px,120px 340px,127px 320px,134px 297px)"><i class="grip"></i></span></div>
+        <div class="pc" id="hd" style="transform-origin:182px 151px"><span class="sh"><img src="art/saint-olaf-welonsky.jpg" alt="" style="clip-path:polygon(155px 106px,160px 102px,166px 94px,172px 90px,178px 95px,183px 91px,189px 95px,192px 88px,198px 88px,199px 96px,203px 95px,203px 108px,200px 116px,201px 124px,204px 130px,204px 139px,202px 146px,198px 151px,191px 155px,183px 155px,176px 152px,169px 151px,162px 149px,157px 145px,154px 136px,156px 123px,159px 114px)"></span></div>
+        <div class="pc" id="up" style="transform-origin:140px 185px"><span class="sh"><img src="art/saint-olaf-welonsky.jpg" alt="" style="clip-path:polygon(94px 182px,104px 170px,120px 162px,140px 158px,152px 162px,158px 172px,156px 192px,146px 210px,138px 226px,132px 234px,116px 238px,100px 232px,92px 218px,90px 200px)"></span></div><div class="pc" id="fo" style="transform-origin:118px 234px"><div class="pc" id="wr" style="transform-origin:136px 280px"><div class="can"></div></div><span class="sh"><img src="art/saint-olaf-welonsky.jpg" alt="" style="clip-path:polygon(108px 232px,124px 228px,132px 236px,134px 250px,136px 258px,146px 264px,152px 274px,156px 288px,150px 298px,140px 302px,130px 298px,124px 286px,120px 272px,116px 262px,112px 250px,106px 240px)"></span></div>
+        <div id="fly"><div class="can"></div></div>
+      </div>
+      <div class="word" id="pop">!</div>
+      <div class="word" id="clang">clang!</div>
+      <div class="word bub" id="ahh">ahh.</div>
+      <div class="word" id="crk">crk!</div>
+    </div>
+  </div>
+  <p class="cap">Cut from Pius Welonsky, <i>St. Olaf</i> (1893), side altar, Basilica dei Santi Ambrogio e Carlo al Corso, Rome.
+  Photo: Wikimedia Commons, <a href="https://commons.wikimedia.org/wiki/File:SaintOlaf.jpg">File:SaintOlaf.jpg</a> (marked public domain).
+  Can: Big Grove Brewery Citrus Surfer, product photo from Hy-Vee (private use, not for distribution). Not affiliated with any church, college or brewery.</p>
+</div>
+<script>
+// fit the 352x612 painting frame to the stage, showing painting rows 40-500
+const VIEW={x:3,y:43,w:346};   // 3px inside the painting edge: the boil jiggle never uncovers the stage
+function fit(){const s=document.getElementById('stage').clientWidth/VIEW.w;
+  document.getElementById('frame').style.transform=`scale(${s}) translate(${-VIEW.x}px,${-VIEW.y}px)`;}
+addEventListener('resize',fit);fit();
+// frame checks: ?t=3.2 freezes the loop at 3.2 s
+const q=new URLSearchParams(location.search);if(q.has('bare'))document.body.classList.add('bare'),fit();
+// the stack: every loop the tossed can lands on top of the last one (brick rows of 3 and 2, up to 60 cans)
+const pile=document.getElementById('pile'),fly=document.getElementById('fly');
+let n=0;
+function slot(k){let r=0;while(k>=(r%2?2:3)){k-=(r%2?2:3);r++;}
+  return [(r%2?19:5)+k*27,470-r*16,((k*7+r*3)%9)-4];}
+function aim(){const [x,y]=slot(n);fly.style.setProperty('--tx',x+'px');fly.style.setProperty('--ty',(y-20)+'px');}
+function stack(){if(n>=60)return;const [x,y,r]=slot(n++);const i=document.createElement('i');
+  i.style.cssText=`left:${x}px;top:${y-20}px;transform:rotate(${r}deg)`;i.innerHTML='<div class="can"></div>';pile.appendChild(i);aim();}
+aim();
+fly.addEventListener('animationiteration',stack);
+for(let k=+(q.get('pile')||0);k>0;k--)stack();   // ?pile=12 starts with 12 cans stacked (frame checks)
+const t=parseFloat(q.get('t'));
+if(!isNaN(t))document.getAnimations().forEach(a=>{a.pause();a.currentTime=t*1000;});
+</script>
+</body>
+</html>

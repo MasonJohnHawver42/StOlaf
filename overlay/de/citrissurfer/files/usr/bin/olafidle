@@ -1,0 +1,14 @@
+#!/bin/sh
+# Idle policy: lock after OLAF_LOCK_AFTER s, screens off after OLAF_SCREEN_OFF s
+# (0 = never), lock before sleep. Hardware layers tune these in /etc/olaf/session.d/*.env
+# (in a VM the screen stays on by default: blanking a virtual display saves nothing,
+# and virtual input does not always wake it).
+lock="/usr/bin/swaylock -f -c 121317 --inside-color 1c1e24 --ring-color 409cc4 --key-hl-color 6fb8d8 --line-color 00000000 --separator-color 00000000 --text-color eceef2 --font Inter"
+set -- -w timeout "${OLAF_LOCK_AFTER:-300}" "$lock"
+default=600
+systemd-detect-virt -q 2>/dev/null && default=0
+off=${OLAF_SCREEN_OFF:-$default}
+if [ "$off" -gt 0 ] 2>/dev/null; then
+    set -- "$@" timeout "$off" 'swaymsg "output * power off"' resume 'swaymsg "output * power on"'
+fi
+exec swayidle "$@" before-sleep "$lock"

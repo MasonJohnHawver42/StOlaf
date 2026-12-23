@@ -1,0 +1,67 @@
+# olaf appearance: Teton (shipped), made for the Teton (Grand Teton at dusk) wallpaper. Pick it in Settings > Appearance.
+# Built in (read-only): Settings > Appearance > Edit makes your own copy in
+# ~/.config/olaf/themes/, which replaces this one. Delete the copy to go back.
+name = "Teton"
+
+[colors]
+mode = "dark"
+accent = "#6FA8DC"
+background = "#11141A"
+surface = "#1B1F27"
+raised = "#262B35"
+control = "#383B44"
+line = "#FFFFFF"
+text = "#ECEEF2"
+text_secondary = "#A8ADB8"
+text_tertiary = "#747984"
+on_accent = "#FFFFFF"
+success = "#58C480"
+warning = "#F0B648"
+danger = "#EC6060"
+
+[glass]
+opacity = 0.74
+blur = 22
+blur_passes = 3
+saturation = 1.4
+border = 0.08
+windows = 0.80      # Settings + terminals: see-through by default (0.5–1.0)
+windows_blur = true
+
+[shape]
+radius = 12.0
+gap = 10.0
+edge = 10.0
+border_width = 2.0
+bar_gap = 10.0   # space between the bar and the windows below it (default: edge)
+
+[edges]   # outline colour ("#RRGGBB" or "accent") and opacity (0 = none, 1 = solid); width = shape.border_width (windows) / [pixels] (the rest)
+windows = { color = "#FFFFFF", opacity = 0.12 }   # unfocused windows
+focused = { color = "accent",  opacity = 1.0 }    # the focused window
+bar     = { color = "#FFFFFF", opacity = 0.12 }   # the bar island (an attached bar has no outline)
+popups  = { color = "#FFFFFF", opacity = 0.12 }   # drop-downs, OSD, cheat sheet, power confirmation
+
+[pixels]   # how edges land on the screen at 100 %, 150 %, ...
+hairline = true              # bar, drop-down and card outlines are exactly 1 screen pixel (false: border_width, scaled)
+blur_clip = "shape"          # frost behind the bar and drop-downs: "shape" (cut to their rounded corners) | "none"
+solid_window_edges = true    # unfocused window outlines are one solid colour, the same on any wallpaper
+
+[font]
+ui = "Inter"
+mono = "JetBrains Mono"
+size = 13.0
+
+[motion]
+duration_ms = 180
+
+[bar]
+style = "island"
+
+[assets]
+icons = ""
+app_icons = ""
+wallpaper = "/usr/share/backgrounds/olaf/teton.jpg"
+
+[controls]
+depth = "layered"   # layered (grooves + raised controls) | flat (the look before)
+groove = 1.0        # groove depth: 0 barely, 1 default, 1.5 very deep

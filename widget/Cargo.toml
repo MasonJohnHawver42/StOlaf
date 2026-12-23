@@ -1,0 +1,26 @@
+[workspace]
+resolver = "2"
+members = ["crates/ui", "crates/sys", "crates/bar", "crates/settings", "crates/ctl"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.dependencies]
+iced = { version = "0.14", default-features = false, features = ["wgpu", "tiny-skia", "crisp", "web-colors", "wayland", "tokio", "svg", "image", "canvas", "advanced"] }
+iced_layershell = { version = "0.19.1", default-features = false }
+tokio = { version = "1", features = ["process", "fs", "time", "net", "io-util", "rt", "macros"] }
+futures = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.9"
+swayipc-async = "3"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+ui = { path = "crates/ui", package = "olafui" }
+sys = { path = "crates/sys", package = "olafsys" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
+codegen-units = 4

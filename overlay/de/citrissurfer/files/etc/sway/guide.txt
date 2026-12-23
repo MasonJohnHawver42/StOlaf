@@ -1,0 +1,61 @@
+
+  SWAY QUICK GUIDE                                   Super = the Windows key
+  ─────────────────────────────────────────────────────────────────────────
+
+  APPS
+    Super + Enter            terminal
+    Super + D / Space        app launcher (type to search)
+    Super + E                files
+    Ctrl + Shift + Esc       task manager
+    Super + B                browser
+    Super + Q                close window
+
+  MOVING AROUND
+    Super + ←↓↑→  (or H J K L)          focus window
+    Super + Shift + ←↓↑→  (or H J K L)  move window
+    Super + 1 … 9            go to workspace
+    Super + Shift + 1 … 9    send window to workspace
+    3-finger swipe ← →       previous / next workspace
+
+  LAYOUTS  (per workspace - button at the top left of the bar)
+    []=  master / stack      first window big on the left, rest stacked right
+    [\]  fibonacci           each new window splits the current one in half
+    [M]  monocle             one window at a time, tabs on top
+    [S]  stacked             one window at a time, titles stacked
+    ><>  floating            free-form windows, move/resize with the mouse
+    [+]  manual              plain sway: you choose where windows go
+    Click the button for a menu, or scroll on it to cycle.
+    Super + ]  /  Super + [  next / previous layout
+    Super + \                layout menu
+
+  WINDOWS
+    Super + F                fullscreen
+    Super + Shift + Space    float / unfloat this window
+    Super + drag             move a floating window (right-drag: resize)
+    Super + Ctrl + arrows    resize: move the window's edge that way
+    Super + R                resize mode: arrows or H J K L, then Esc
+    Super + V / Shift + V    (manual) next window opens below / beside
+    Super + W / S / T        (manual) tabbed / stacked / toggle split
+    Super + Minus            show scratchpad   (Super+Shift+Minus: hide there)
+
+  SYSTEM
+    Super + Esc              lock screen
+    Super + Shift + E        log out / reboot / power off
+    Super + Shift + C        reload config
+    Super + /                this guide
+    Print / Super+Shift+S    screenshot tool: region, window or screen
+    Shift + Print            screenshot everything -> ~/Pictures
+    Volume / brightness / media keys work as labelled (even when locked)
+
+  THE BAR
+    clock ...... calendar on hover
+    volume ..... click: mixer   right-click: mute
+    bluetooth .. click: devices
+    network .... click: wifi / connections
+    tray ....... wifi, bluetooth, usb drives (click to eject)
+    ? .......... this guide
+
+  CONFIG
+    ~/.config/sway/config     keys & behaviour   (Super+Shift+C reloads)
+
+  q closes this window.
