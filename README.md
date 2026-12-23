@@ -4,20 +4,14 @@
 
 Fedora desktop distributed as a [bootc](https://bootc-dev.github.io/bootc/) container image. Base: [Fedora Atomic](https://fedoraproject.org/atomic-desktops/). Window manager: [Sway](https://swaywm.org). Compositor: [SwayFX](https://github.com/WillPower3309/swayfx). Desktop UI: Rust, [iced](https://iced.rs). x86_64 only.
 
-## Contents
+<p align="center"><img src="site/docs/readme/throne.gif" width="480" alt="St. Olaf steps off the altar frontal and splits the desktop into a Fibonacci layout"></p>
 
-| Component | Details |
+![Nidaros theme: fastfetch, vim and htop](site/docs/readme/nidaros-rice.jpg)
+
+| | |
 |---|---|
-| Layouts | 12: master/stack, bottom stack, Fibonacci, centered, middle, grid, columns, rows, monocle, stacked, floating, manual. Selected per workspace (`Super+\`). |
-| Bar (`olafbar`) | Layer-shell bar: workspaces, layout picker, clock, Wi-Fi / Bluetooth / sound / battery drop-downs. |
-| Control Center | Wi-Fi, Bluetooth, volume, brightness, power profile. |
-| Launcher | `Super+Space`. Apps, Settings pages, layouts, power actions, calculator. |
-| Clipboard history | `Super+V`. Text, images, files. |
-| Overview | `Super+O`. All workspaces. |
-| Cheat sheet | `Super+/`. All shortcuts. |
-| Settings (`olafsettings`) | Tiled window, single instance. Pages: Layouts, Wi-Fi, Bluetooth, Sound, Power, Display, Appearance, Keyboard Guide. |
-| Themes | 7: Dark (default), Light, Retro, Teton, Nidaros, Waterton, Geiranger. One TOML file each: colors, glass, blur, corners, gaps. |
-| Apps | Firefox, GNOME Files, GNOME System Monitor, foot, Steam, VS Code. USB automount (udiskie). |
+| ![Teton theme, Fibonacci layout](site/docs/readme/teton-layout-dwindle.jpg) | ![Dark theme, launcher](site/docs/readme/dark-launcher.jpg) |
+| ![Light theme, Settings](site/docs/readme/light-settings.jpg) | ![Geiranger theme, Control Center](site/docs/readme/geiranger-control.jpg) |
 
 ## Install
 
